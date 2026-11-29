@@ -1,4 +1,60 @@
 
+/* PROJECT POPUP */
+.project-popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.project-popup-content {
+  background: #fff;
+  color: #222;
+  padding: 25px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 550px;
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+  margin: auto;
+}
+
+.project-popup-content h2 {
+  color: #126b35;
+  margin-bottom: 15px;
+}
+
+.project-popup-content p {
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+.project-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 28px;
+  color: #333;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.project-read-more {
+  display: inline-block;
+  color: #126b35;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
 :root{
  --green:#168447;--green-dark:#0d6033;--blue:#1769aa;--yellow:#ffc83d;--orange:#f07832;
  --ink:#183126;--muted:#607267;--paper:#fffdf8;--soft:#f1f8f2;--line:#dce9df;
