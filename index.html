@@ -125,7 +125,119 @@ function closeProject() {
 <section class="hero"><div class="container hero-grid"><div><span class="eyebrow">Growing together as a community</span><h1>Together we <em>save.</em><br>Together we grow.</h1><p class="lead">Welcome to Nakanyonyi Ward Northern Division PDMSACCO — a community-focused savings and credit cooperative promoting savings, access to loans and shared financial progress.</p><div class="actions"><a class="btn" href="contact.html#membership">Become a Member →</a><a class="btn secondary" href="savings-loans.html">Explore Savings & Loans</a></div><p class="form-note" style="margin-top:18px">Serving our community in Nakanyonyi Ward, Northern Division, Uganda.</p></div><div class="hero-visual"><div class="hero-photo"><div class="photo-note">A stronger community starts when we save together.</div></div><div class="floating-card">💚 Save • Grow • Thrive</div></div></div></section>
 <section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">What we do</span><h2>Financial services built around our community</h2><p>We encourage members to build savings habits and learn about responsible borrowing.</p></div><div class="cards">
 <article class="card"><div class="iconbox">🌱</div><h3>Member Savings</h3><p>Build a savings habit and work towards your personal and family goals through member-focused savings services.</p><a class="text-link" href="savings-loans.html">Learn about saving →</a></article>
-<article class="card"><div class="iconbox">🤝</div><h3>Affordable Loans</h3><p>Find out about loan options, eligibility and the enquiry process. Loan terms are confirmed directly by the SACCO.</p><a class="text-link" href="savings-loans.html#loans">Explore loan enquiries →</a></article>
+<article class="card"><div class="iconbox">🤝</div><h3>Affordable Loans</h3><p>
+<article class="card">
+  <div class="iconbox">🏛️</div>
+  <h3>PDM Government Loans</h3>
+  <p>Access government-supported financing for eligible income-generating activities under the Parish Development Model.</p>
+  <a class="text-link" href="javascript:void(0)" onclick="openLoanPopup('pdmLoanPopup')">Explore PDM loan information →</a>
+</article>
+
+<article class="card">
+  <div class="iconbox">💰</div>
+  <h3>SACCO Savings-Based Loans</h3>
+  <p>Discover additional borrowing opportunities available to eligible SACCO members.</p>
+  <a class="text-link" href="javascript:void(0)" onclick="openLoanPopup('saccoLoanPopup')">Explore SACCO loan information →
+<!-- PDM GOVERNMENT LOAN POPUP -->
+<div id="pdmLoanPopup" class="loan-popup">
+  <div class="loan-popup-content">
+    <button class="loan-close" onclick="closeLoanPopup('pdmLoanPopup')">&times;</button>
+    <h2>🏛️ PDM Government Loans</h2>
+    <p>Financing under the Parish Development Model to support eligible income-generating household enterprises.</p>
+    <h3>Loan Terms</h3>
+    <ul>
+      <li>Maximum loan: UGX 1,000,000</li>
+      <li>Interest rate: 6% per annum</li>
+      <li>Repayment period: 3 years</li>
+      <li>Grace period: 2 years</li>
+    </ul>
+    <h3>Conditions</h3>
+    <ul>
+      <li>Must qualify under the PDM programme.</li>
+      <li>Must be a member of the respective PDM SACCO.</li>
+      <li>Funds must support an approved income-generating activity.</li>
+      <li>Loan approval is subject to SACCO assessment.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SACCO SAVINGS-BASED LOAN POPUP -->
+<div id="saccoLoanPopup" class="loan-popup">
+  <div class="loan-popup-content">
+    <button class="loan-close" onclick="closeLoanPopup('saccoLoanPopup')">&times;</button>
+    <h2>💰 SACCO Savings-Based Loans</h2>
+    <p>Additional financial support for eligible members of Nakanyonyi Ward PDM SACCO.</p>
+    <h3>Loan Terms</h3>
+    <ul>
+      <li>Interest rate: 5% per month</li>
+      <li>Repayment period: 6 months</li>
+      <li>Guarantors: Required</li>
+      <li>Member savings: Required</li>
+      <li>Identification: Valid National Identity Card required</li>
+    </ul>
+    <h3>Conditions</h3>
+    <ul>
+      <li>Must be a registered SACCO member.</li>
+      <li>Must have savings with the SACCO.</li>
+      <li>Must provide acceptable guarantors.</li>
+      <li>Must present a valid National Identity Card.</li>
+      <li>Loan approval is subject to SACCO assessment.</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+.loan-popup {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  padding: 20px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+.loan-popup-content {
+  background: #fff;
+  color: #222;
+  width: 100%;
+  max-width: 550px;
+  margin: auto;
+  padding: 28px;
+  border-radius: 16px;
+  position: relative;
+  line-height: 1.7;
+}
+.loan-popup-content h2 {
+  color: #146b3a;
+  padding-right: 25px;
+}
+.loan-popup-content h3 {
+  color: #146b3a;
+}
+.loan-close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  border: none;
+  background: none;
+  font-size: 32px;
+  cursor: pointer;
+}
+</style>
+
+<script>
+function openLoanPopup(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+function closeLoanPopup(id) {
+  document.getElementById(id).style.display = 'none';
+}
+</script>
+/a>
+</article>
+</p><a class="text-link" href="savings-loans.html#loans">Explore loan enquiries →</a></article>
 <article class="card"><div class="iconbox">👥</div><h3>Community Membership</h3><p>Connect with a local cooperative focused on saving, mutual support and community development.</p><a class="text-link" href="contact.html#membership">Ask about membership →</a></article>
 </div></div></section>
 <section class="section soft"><div class="container split"><div class="photo-panel" role="img" aria-label="Nakanyonyi community members gathered for a group photograph"></div><div><span class="eyebrow">Who we are</span><h2>Local people. Shared goals. Stronger futures.</h2><p class="lead">Nakanyonyi Ward Northern Division PDMSACCO exists to support a culture of saving and improve access to responsible financial services within the community.</p><ul class="checklist"><li>Encouraging regular member savings</li><li>Providing information about loan services</li><li>Supporting financial awareness and inclusion</li><li>Working towards sustainable community progress</li></ul><a class="btn" href="about.html">Get to know us →</a></div></div></section>
