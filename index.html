@@ -90,25 +90,47 @@
 </div>
 
 <script>
-const projectDescriptions = {
-  "Agriculture Support": "This project supports members engaged in crop production through agricultural knowledge, improved farming practices and access to productive resources. Its aim is to improve food security, agricultural productivity and household income.",
-  "Poultry Farming": "This project encourages members to engage in poultry farming as a source of income and food. It promotes good poultry management, proper feeding, disease prevention and sustainable poultry production.",
-  "Livestock Farming": "This project promotes livestock keeping to improve household income, food security and livelihoods. Members are encouraged to adopt good animal husbandry practices and build sustainable livestock enterprises.",
-  "Members' Income-Generating Activities": "This project supports members to start, operate and expand small businesses and other productive activities. It aims to strengthen financial independence, create employment and improve household incomes.",
-  "Community Development": "This project promotes activities that contribute to the social and economic development of Nakanyonyi Ward. It encourages community participation, cooperation and initiatives that improve the wellbeing of residents.",
-  "Loan Scheme": "The SACCO loan scheme provides eligible members with access to financial support for productive activities and business development. It aims to improve access to finance, encourage saving and strengthen members' economic wellbeing. Loans are subject to SACCO policies and terms."
-};
+document.addEventListener('DOMContentLoaded', function () {
 
-function openProject(title) {
-  document.getElementById("projectTitle").textContent = title;
-  document.getElementById("projectDescription").textContent =
-    projectDescriptions[title] || "More information about this project will be added soon.";
-  document.getElementById("projectPopup").style.display = "flex";
-}
-function closeLoanPopup(id) {
-  document.getElementById(id).style.display = 'none';
-}
+  // Close any popup
+  function closeAllPopups() {
+    document.querySelectorAll(
+      '.modal, .popup, .popup-overlay, [role="dialog"]'
+    ).forEach(function (popup) {
+      popup.style.display = 'none';
+      popup.classList.remove('active', 'show', 'open');
+    });
+
+    document.body.style.overflow = '';
+  }
+
+  // Close buttons
+  document.addEventListener('click', function (event) {
+    if (event.target.closest(
+      '.close, .close-btn, .modal-close, .popup-close, [data-close]'
+    )) {
+      const popup = event.target.closest(
+        '.modal, .popup, .popup-overlay, [role="dialog"]'
+      );
+
+      if (popup) {
+        popup.style.display = 'none';
+        popup.classList.remove('active', 'show', 'open');
+        document.body.style.overflow = '';
+      }
+    }
+  });
+
+  // Escape key closes open popups
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      closeAllPopups();
+    }
+  });
+
+});
 </script>
+
 </body>
 </html>
 
@@ -226,19 +248,49 @@ function closeLoanPopup(id) {
 }
 </style>
 
+
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 
+  // Close any popup
+  function closeAllPopups() {
+    document.querySelectorAll(
+      '.modal, .popup, .popup-overlay, [role="dialog"]'
+    ).forEach(function (popup) {
+      popup.style.display = 'none';
+      popup.classList.remove('active', 'show', 'open');
+    });
 
+    document.body.style.overflow = '';
+  }
 
-function closeLoanPopup(id) {
-  const popup = document.getElementById(id);
-  if (!popup) return;
+  // Close buttons
+  document.addEventListener('click', function (event) {
+    if (event.target.closest(
+      '.close, .close-btn, .modal-close, .popup-close, [data-close]'
+    )) {
+      const popup = event.target.closest(
+        '.modal, .popup, .popup-overlay, [role="dialog"]'
+      );
 
-  popup.style.display = 'none';
-  document.body.style.overflow = '';
-}
+      if (popup) {
+        popup.style.display = 'none';
+        popup.classList.remove('active', 'show', 'open');
+        document.body.style.overflow = '';
+      }
+    }
+  });
 
+  // Escape key closes open popups
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      closeAllPopups();
+    }
+  });
+
+});
 </script>
+
 /a>
 </article>
 </p><a class="text-link" href="javascript:void(0)"
