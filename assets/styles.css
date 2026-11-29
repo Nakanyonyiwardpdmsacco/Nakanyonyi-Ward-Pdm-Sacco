@@ -100,3 +100,68 @@ footer{background:#103f2a;color:#e8f4eb;padding:54px 0 20px}.footer-grid{display
 /* SACCO leadership */
 .leadership-grid .card{min-height:190px}
 .leadership-grid .role{color:var(--green);font-weight:800;margin:4px 0 0}
+
+/* DOWNLOAD FORMS SECTION */
+.downloads-section {
+  padding: 60px 20px;
+  background: #f4f8f4;
+  text-align: center;
+}
+
+.downloads-section h2 {
+  color: #08752e;
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.downloads-section > .container > p {
+  color: #555;
+  margin-bottom: 30px;
+}
+
+.download-card {
+  background: #ffffff;
+  padding: 25px;
+  margin: 18px auto;
+  max-width: 420px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  border-left: 5px solid #08752e;
+  transition: 0.3s ease;
+}
+
+.download-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.13);
+}
+
+.download-card .iconbox {
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.download-card h3 {
+  color: #222;
+  font-size: 19px;
+}
+
+.download-card p {
+  color: #666;
+  font-size: 14px;
+  margin: 12px 0 20px;
+}
+
+.download-card a {
+  display: inline-block;
+  background: #08752e;
+  color: white;
+  padding: 12px 22px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.download-card a:hover {
+  background: #05551f;
+}
+
