@@ -120,34 +120,96 @@
   </form>
 </div>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+const SUPABASE_URL =
+  "https://golqoyekvgjhoetztslp.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_4Lx-5W0_Z-G8zlBGrg-Evg_ONl7aHhu";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 document.getElementById("membershipForm")
-.addEventListener("submit", function(e) {
+.addEventListener("submit", async function(e) {
+
   e.preventDefault();
 
   const form = new FormData(this);
 
-  const message =
-    "NAKANYONYI WARD PDM SACCO - MEMBERSHIP APPLICATION\n\n" +
-    "Full Name: " + form.get("fullname") + "\n" +
-    "Date of Birth: " + form.get("dob") + "\n" +
-    "Gender: " + form.get("gender") + "\n" +
-    "National ID: " + form.get("nationalid") + "\n" +
-    "Phone: " + form.get("phone") + "\n" +
-    "Village: " + form.get("village") + "\n" +
-    "Parish: " + form.get("parish") + "\n" +
-    "Occupation: " + form.get("occupation") + "\n" +
-    "Next of Kin: " + form.get("nextofkin") + "\n" +
-    "Next of Kin Phone: " + form.get("kinphone");
+  const whatsappWindow = window.open("about:blank", "_blank");
 
-  const whatsappNumber = "256754686876";
+  const application = {
+    full_name: form.get("fullname"),
+    date_of_birth: form.get("dob"),
+    gender: form.get("gender"),
+    national_id: form.get("nationalid"),
+    phone: form.get("phone"),
+    village: form.get("village"),
+    parish: form.get("parish"),
+    occupation: form.get("occupation"),
+    next_of_kin: form.get("nextofkin"),
+    next_of_kin_phone: form.get("kinphone")
+  };
 
-  const url = "https://wa.me/" + whatsappNumber +
-    "?text=" + encodeURIComponent(message);
+  const button = this.querySelector("button");
+  button.disabled = true;
+  button.textContent = "Submitting application...";
 
-  window.open(url, "_blank");
+  try {
+    const { error } = await db
+      .from("membership_applications")
+      .insert([application]);
+
+    if (error) throw error;
+
+    const message =
+      "NAKANYONYI WARD PDM SACCO\n" +
+      "NEW MEMBERSHIP APPLICATION\n\n" +
+      "Applicant: " + application.full_name + "\n" +
+      "Phone: " + application.phone + "\n" +
+      "Village: " + application.village + "\n" +
+      "Parish: " + application.parish + "\n\n" +
+      "A new application has been saved. " +
+      "Please review it in the SACCO database.";
+
+    const whatsappURL =
+      "https://wa.me/256754686876?text=" +
+      encodeURIComponent(message);
+
+    alert("Application saved successfully!");
+
+    if (whatsappWindow) {
+      whatsappWindow.location.href = whatsappURL;
+    } else {
+      window.location.href = whatsappURL;
+    }
+
+    this.reset();
+
+  } catch (error) {
+    if (whatsappWindow) whatsappWindow.close();
+
+    alert(
+      "Application could not be saved. Please try again."
+    );
+
+    console.error(error);
+
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      "Submit Membership Application via WhatsApp";
+  }
+
 });
 </script>
+
 
 </body>
 </html>
