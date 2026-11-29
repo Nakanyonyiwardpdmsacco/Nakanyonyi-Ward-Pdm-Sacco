@@ -10,44 +10,78 @@
 
 
 <section id="projects">
-  <h2>Our Projects</h2>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
 
-    <div>
-      <img src="images/Agriculture%20support.jpg" alt="Agriculture support" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>🌱 Agriculture Support</h3><a class="project-read-more" onclick="openProject('Agriculture Support')">Read More →</a>
-    </div>
+<!-- PROJECT POPUP -->
+<div id="projectPopup" class="project-popup"
+     onclick="if(event.target === this) closeProject()">
 
-    <div>
-      <img src="images/Poultry%20farming.jpg" alt="Poultry farming" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>🐔 Poultry Farming</h3><a class="project-read-more" onclick="openProject('Poultry Farming')">Read More →</a>
-    </div>
-
-    <div>
-      <img src="images/Livestock%20farming.jpg" alt="Livestock farming" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>🐄 Livestock Farming</h3><a class="project-read-more" onclick="openProject('Livestock Farming')">Read More →</a>
-    </div>
-
-    <div>
-      <img src="images/Business%20boost.jpg" alt="Members business support" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>💼 Members' Income-Generating Activities</h3><a class="project-read-more" onclick="openProject('Members\' Income-Generating Activities')">Read More →</a>  
-    </div>
-
-    <div>
-      <img src="images/Community%20Development.jpg" alt="Community Development" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>🏘️ Community Development</h3><a class="project-read-more" onclick="openProject('Community Development')">Read More →</a>
-    </div>
-
-    <div>
-      <img src="images/Loan%20scheme.jpg" alt="Loan scheme" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
-      <h3>💰 Loan Scheme</h3><a class="project-read-more" onclick="openProject('Loan Scheme')">Read More →</a>
-<style>
-.<div id="projectPopup" class="project-popup">
   <div class="project-popup-content">
-    <h2 id="projectTitle"></h2>
-    <p id="projectDescription"></p>
-    <button onclick="closeProject()">Close</button>
+
+    <button class="project-close"
+            onclick="closeProject()">
+      &times;
+    </button>
+
+    <h2 id="projectTitle">Project Title</h2>
+
+    <p id="projectDescription">
+      Project information will appear here.
+    </p>
+
   </div>
+</div>
+
+const projectDetails = {
+
+  "Agriculture": "The SACCO supports members engaged in agriculture through improved farming practices, access to agricultural support and opportunities to increase household income and food security.",
+
+  "Poultry Farming": "This project encourages members to engage in poultry farming as a source of income. Members can benefit from poultry production, improved management practices and opportunities to grow their businesses.",
+
+  "Livestock Farming": "The SACCO promotes livestock farming to improve household livelihoods. Members are encouraged to invest in cattle, goats and other livestock for income generation and improved economic security.",
+
+  "Members' Income-Generating Activities": "The SACCO encourages members to establish and expand small businesses and other income-generating activities. This helps members improve their household incomes and achieve financial independence.",
+
+  "Community Development": "This project focuses on improving the welfare of the Nakanyonyi Ward community through collective participation, economic empowerment and sustainable development initiatives.",
+
+  "Loan Scheme": "The SACCO provides members with access to financial support through its loan scheme. Members can access loans to support businesses, agriculture, education and other productive activities, subject to SACCO lending policies."
+
+};
+
+function openProject(name) {
+  const popup = document.getElementById("projectPopup");
+  const title = document.getElementById("projectTitle");
+  const description = document.getElementById("projectDescription");
+
+  title.textContent = name;
+  description.textContent = projectDetails[name] || "Project information is coming soon.";
+
+  popup.style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+
+function closeProject() {
+  document.getElementById("projectPopup").style.display = "none";
+  document.body.style.overflow = "auto";
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    closeProject();
+  }
+});
+/div>
+<a class="project-read-more" onclick="openProject('Agriculture')">Read More →</a>
+
+<a class="project-read-more" onclick="openProject('Poultry Farming')">Read More →</a>
+
+<a class="project-read-more" onclick="openProject('Livestock Farming')">Read More →</a>
+
+<a class="project-read-more" onclick="openProject('Members\' Income-Generating Activities')">Read More →</a>
+
+<a class="project-read-more" onclick="openProject('Community Development')">Read More →</a>
+
+<a class="project-read-more" onclick="openProject('Loan Scheme')">Read More →</a>
+
 </div>
   </div>
 </div>
