@@ -227,12 +227,23 @@ function closeLoanPopup(id) {
 </style>
 
 <script>
+
 function openLoanPopup(id) {
-  document.getElementById(id).style.display = 'flex';
+  const popup = document.getElementById(id);
+  if (!popup) return;
+
+  popup.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
 }
+
 function closeLoanPopup(id) {
-  document.getElementById(id).style.display = 'none';
+  const popup = document.getElementById(id);
+  if (!popup) return;
+
+  popup.style.display = 'none';
+  document.body.style.overflow = '';
 }
+
 </script>
 /a>
 </article>
