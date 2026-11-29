@@ -315,6 +315,14 @@ Learn More About Membership →
           
 
 <section class="donation-section">
+  <h2>Support Our Community</h2>
+
+  <p>
+    Your contribution helps support development
+    projects in Nakanyonyi Ward.
+  </p>
+
+  <button onclick="openDonation
 <!-- DONATION POPUP -->
 <div id="donationPopup" class="project-popup"
      onclick="if(event.target === this) closeDonation()">
@@ -360,7 +368,6 @@ Learn More About Membership →
 
   </div>
 </div>
-
 function openDonation() {
   document.getElementById("donationPopup").style.display = "flex";
   document.body.style.overflow = "hidden";
@@ -369,16 +376,7 @@ function openDonation() {
 function closeDonation() {
   document.getElementById("donationPopup").style.display = "none";
   document.body.style.overflow = "auto";
-}
-
-  <h2>Support Our Community</h2>
-
-  <p>
-    Your contribution helps support development
-    projects in Nakanyonyi Ward.
-  </p>
-
-  <button onclick="openDonation()"
+}()"
           class="donate-button">
     ♥ DONATE NOW
   </button>
