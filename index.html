@@ -331,6 +331,11 @@ Learn More About Membership →
      onclick="if(event.target === this) closeDonation()">
 
   <div class="project-popup-content">
+<!-- DONATION POPUP -->
+<div id="donationPopup" class="project-popup"
+     onclick="if(event.target === this) closeDonation()">
+
+  <div class="project-popup-content">
 
     <button class="project-close"
             onclick="closeDonation()">
@@ -381,9 +386,17 @@ function closeDonation() {
   document.getElementById("donationPopup").style.display = "none";
   document.body.style.overflow = "auto";
 }
-n>
-</section>
 
+
+    <button class="project-close"
+            onclick="closeDonation()">
+      &times;
+    </button>
+
+    <h2>Make a Donation ❤️</h2>
+
+    <p>
+      
 
 
 <section id="special-meeting" style="text-align:center;padding:25px 15px;">
