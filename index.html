@@ -10,120 +10,106 @@
 
 
 <section id="projects">
+  <h2>Our Projects</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
 
-<!-- PROJECT POPUP -->
-<div id="projectPopup" class="project-popup"
-     onclick="if(event.target === this) closeProject()">
+    <div>
+      <img src="images/Agriculture%20support.jpg" alt="Agriculture support" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>🌱 Agriculture Support</h3><a class="project-read-more" onclick="openProject('Agriculture Support')">Read More →</a>
+    </div>
 
+    <div>
+      <img src="images/Poultry%20farming.jpg" alt="Poultry farming" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>🐔 Poultry Farming</h3><a class="project-read-more" onclick="openProject('Poultry Farming')">Read More →</a>
+    </div>
+
+    <div>
+      <img src="images/Livestock%20farming.jpg" alt="Livestock farming" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>🐄 Livestock Farming</h3><a class="project-read-more" onclick="openProject('Livestock Farming')">Read More →</a>
+    </div>
+
+    <div>
+      <img src="images/Business%20boost.jpg" alt="Members business support" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>💼 Members' Income-Generating Activities</h3><a class="project-read-more" onclick="openProject('Members\' Income-Generating Activities')">Read More →</a>  
+    </div>
+
+    <div>
+      <img src="images/Community%20Development.jpg" alt="Community Development" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>🏘️ Community Development</h3><a class="project-read-more" onclick="openProject('Community Development')">Read More →</a>
+    </div>
+
+    <div>
+      <img src="images/Loan%20scheme.jpg" alt="Loan scheme" style="width:100%;height:180px;object-fit:cover;border-radius:10px;">
+      <h3>💰 Loan Scheme</h3><a class="project-read-more" onclick="openProject('Loan Scheme')">Read More →</a>
+<style>
+.project-popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.project-popup-content {
+  background: white;
+  color: #222;
+  padding: 25px;
+  border-radius: 12px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.project-popup-content h2 { color: #167443; }
+.project-popup-content button {
+  background: #167443;
+  color: white;
+  border: 0;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.project-read-more {
+  display: inline-block;
+  margin-top: 8px;
+  color: #167443;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+}
+</style>
+
+<div id="projectPopup" class="project-popup">
   <div class="project-popup-content">
-
-    <button class="project-close"
-            onclick="closeProject()">
-      &times;
-    </button>
-
-    <h2 id="projectTitle">Project Title</h2>
-
-    <p id="projectDescription">
-      Project information will appear here.
-    </p>
-
-  </div>
-</div>
-
-const projectDetails = {
-
-  "Agriculture": "The SACCO supports members engaged in agriculture through improved farming practices, access to agricultural support and opportunities to increase household income and food security.",
-
-  "Poultry Farming": "This project encourages members to engage in poultry farming as a source of income. Members can benefit from poultry production, improved management practices and opportunities to grow their businesses.",
-
-  "Livestock Farming": "The SACCO promotes livestock farming to improve household livelihoods. Members are encouraged to invest in cattle, goats and other livestock for income generation and improved economic security.",
-
-  "Members' Income-Generating Activities": "The SACCO encourages members to establish and expand small businesses and other income-generating activities. This helps members improve their household incomes and achieve financial independence.",
-
-  "Community Development": "This project focuses on improving the welfare of the Nakanyonyi Ward community through collective participation, economic empowerment and sustainable development initiatives.",
-
-  "Loan Scheme": "The SACCO provides members with access to financial support through its loan scheme. Members can access loans to support businesses, agriculture, education and other productive activities, subject to SACCO lending policies."
-
-};
-
-function openProject(name) {
-  const popup = document.getElementById("projectPopup");
-  const title = document.getElementById("projectTitle");
-  const description = document.getElementById("projectDescription");
-
-  title.textContent = name;
-  description.textContent = projectDetails[name] || "Project information is coming soon.";
-
-  popup.style.display = "flex";
-  document.body.style.overflow = "hidden";
-}
-
-function closeProject() {
-  document.getElementById("projectPopup").style.display = "none";
-  document.body.style.overflow = "auto";
-}
-
-document.addEventListener("keydown", function(event) {
-  if (event.key === "Escape") {
-    closeProject();
-  }
-});
-/div>
-<a class="project-read-more" onclick="openProject('Agriculture')">Read More →</a>
-
-<a class="project-read-more" onclick="openProject('Poultry Farming')">Read More →</a>
-
-<a class="project-read-more" onclick="openProject('Livestock Farming')">Read More →</a>
-
-<a class="project-read-more" onclick="openProject('Members\' Income-Generating Activities')">Read More →</a>
-
-<a class="project-read-more" onclick="openProject('Community Development')">Read More →</a>
-
-<a class="project-read-more" onclick="openProject('Loan Scheme')">Read More →</a>
-
-</div>
+    <h2 id="projectTitle"></h2>
+    <p id="projectDescription"></p>
+    <button onclick="closeProject()">Close</button>
   </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+const projectDescriptions = {
+  "Agriculture Support": "This project supports members engaged in crop production through agricultural knowledge, improved farming practices and access to productive resources. Its aim is to improve food security, agricultural productivity and household income.",
+  "Poultry Farming": "This project encourages members to engage in poultry farming as a source of income and food. It promotes good poultry management, proper feeding, disease prevention and sustainable poultry production.",
+  "Livestock Farming": "This project promotes livestock keeping to improve household income, food security and livelihoods. Members are encouraged to adopt good animal husbandry practices and build sustainable livestock enterprises.",
+  "Members' Income-Generating Activities": "This project supports members to start, operate and expand small businesses and other productive activities. It aims to strengthen financial independence, create employment and improve household incomes.",
+  "Community Development": "This project promotes activities that contribute to the social and economic development of Nakanyonyi Ward. It encourages community participation, cooperation and initiatives that improve the wellbeing of residents.",
+  "Loan Scheme": "The SACCO loan scheme provides eligible members with access to financial support for productive activities and business development. It aims to improve access to finance, encourage saving and strengthen members' economic wellbeing. Loans are subject to SACCO policies and terms."
+};
 
-  // Close any popup
-  function closeAllPopups() {
-  function closeProject() {
-  const popup = document.getElementById("projectPopup");
-  popup.style.display = "none";
-  document.body.style.overflow = "auto";
-  }
+function openProject(title) {
+  document.getElementById("projectTitle").textContent = title;
+  document.getElementById("projectDescription").textContent =
+    projectDescriptions[title] || "More information about this project will be added soon.";
+  document.getElementById("projectPopup").style.display = "flex";
+}
 
-  // Close buttons
-  document.addEventListener('click', function (event) {
-    if (event.target.closest(
-      '.close, .close-btn, .modal-close, .popup-close, [data-close]'
-    )) {
-      const popup = event.target.closest(
-        '.modal, .popup, .popup-overlay, [role="dialog"]'
-      );
-
-      if (popup) {
-        popup.style.display: none;
-        popup.classList.remove('active', 'show', 'open');
-        document.body.style.overflow-y: auto;
-      }
-    }
-  });
-
-  // Escape key closes open popups
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      closeAllPopups();
-    }
-  });
-
-});
+function closeProject() {
+  document.getElementById("projectPopup").style.display = "none";
+}
 </script>
-
 </body>
 </html>
 
@@ -241,49 +227,14 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 </style>
 
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-
-  // Close any popup
-  function closeAllPopups() {
-    document.querySelectorAll(
-      '.modal, .popup, .popup-overlay, [role="dialog"]'
-    ).forEach(function (popup) {
-      popup.style.display = 'none';
-      popup.classList.remove('active', 'show', 'open');
-    });
-
-    document.body.style.overflow = '';
-  }
-
-  // Close buttons
-  document.addEventListener('click', function (event) {
-    if (event.target.closest(
-      '.close, .close-btn, .modal-close, .popup-close, [data-close]'
-    )) {
-      const popup = event.target.closest(
-        '.modal, .popup, .popup-overlay, [role="dialog"]'
-      );
-
-      if (popup) {
-        popup.style.display = 'none';
-        popup.classList.remove('active', 'show', 'open');
-        document.body.style.overflow = '';
-      }
-    }
-  });
-
-  // Escape key closes open popups
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      closeAllPopups();
-    }
-  });
-
-});
+function openLoanPopup(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+function closeLoanPopup(id) {
+  document.getElementById(id).style.display = 'none';
+}
 </script>
-
 /a>
 </article>
 </p><a class="text-link" href="javascript:void(0)"
@@ -298,9 +249,13 @@ Learn More About Membership →
       onclick="closeLoanPopup('membershipPopup')">&times;</button>
 
     <h2>
+<!-- COMMUNITY MEMBERSHIP POPUP -->
+<div id="membershipPopup" class="loan-popup">
+  <div class="loan-popup-content">
 
-<article class="card"><div class="iconbox">👥</div><h3>Community Membership</h3><p>Connect with a local cooperative focused on saving, mutual support and community development.</p><a class="text-link" href="contact.html#membership">Ask about membership →</a></article>
-</div></div></section>
+    <button class="loan-close"
+      onclick="closeLoanPopup('membershipPopup')">&times;</button>
+
     <h2>👥 Community Membership</h2>
 
     <p>
@@ -347,6 +302,10 @@ Learn More About Membership →
 
   </div>
 </div>
+
+>Explore loan enquiries →</a></article>
+<article class="card"><div class="iconbox">👥</div><h3>Community Membership</h3><p>Connect with a local cooperative focused on saving, mutual support and community development.</p><a class="text-link" href="contact.html#membership">Ask about membership →</a></article>
+</div></div></section>
 <section class="section soft"><div class="container split"><div class="photo-panel" role="img" aria-label="Nakanyonyi community members gathered for a group photograph"></div><div><span class="eyebrow">Who we are</span><h2>Local people. Shared goals. Stronger futures.</h2><p class="lead">Nakanyonyi Ward Northern Division PDMSACCO exists to support a culture of saving and improve access to responsible financial services within the community.</p><ul class="checklist"><li>Encouraging regular member savings</li><li>Providing information about loan services</li><li>Supporting financial awareness and inclusion</li><li>Working towards sustainable community progress</li></ul><a class="btn" href="about.html">Get to know us →</a></div></div></section>
 <section class="section"><div class="container"><div class="section-head center"><span class="eyebrow">Our direction</span><h2>Guided by purpose and community</h2></div><div class="cards"><article class="card"><div class="iconbox">🎯</div><h3>Our Mission</h3><p>Promote a culture of saving, accessible financial services and responsible lending for community empowerment.</p><a class="text-link" href="mission.html">Read our mission →</a></article><article class="card"><div class="iconbox">🌍</div><h3>Our Vision</h3><p>Become a trusted and sustainable community SACCO contributing to financial inclusion and economic growth.</p><a class="text-link" href="mission.html">Read our vision →</a></article><article class="card"><div class="iconbox">💚</div><h3>Our Values</h3><p>Trust, transparency, member participation, responsibility and shared progress.</p><a class="text-link" href="mission.html#values">Explore our values →</a></article></div><p class="form-note" style="margin-top:18px">Mission, vision and values above are proposed draft wording and should be approved by the SACCO before publication.</p></div></section>
 <section class="section soft"><div class="container"><div class="banner"><div><h2>Ready to take your next step?</h2><p>Talk to our team about membership, savings or loan enquiries.</p></div><a class="btn yellow" href="contact.html">Contact the SACCO →</a></div></div></section>
