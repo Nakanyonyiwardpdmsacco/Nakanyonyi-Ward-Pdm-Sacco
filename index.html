@@ -57,14 +57,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Close any popup
   function closeAllPopups() {
-    document.querySelectorAll(
-      '.modal, .popup, .popup-overlay, [role="dialog"]'
-    ).forEach(function (popup) {
-      popup.style.display = 'none';
-      popup.classList.remove('active', 'show', 'open');
-    });
-
-    document.body.style.overflow = '';
+  function closeProject() {
+  const popup = document.getElementById("projectPopup");
+  popup.style.display = "none";
+  document.body.style.overflow = "auto";
   }
 
   // Close buttons
@@ -77,9 +73,9 @@ document.addEventListener('DOMContentLoaded', function () {
       );
 
       if (popup) {
-        popup.style.display = 'none';
+        popup.style.display: none;
         popup.classList.remove('active', 'show', 'open');
-        document.body.style.overflow = '';
+        document.body.style.overflow-y: auto;
       }
     }
   });
