@@ -381,7 +381,24 @@ Learn More About Membership →
 }
 </style>
 
-            
+   
+<!-- SUPABASE DATABASE CONNECTION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vmlsytfzcirpdjoggcwd.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+
+const saccoDB = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Nakanyonyi SACCO database connected.");
+</script>
+<!-- END SUPABASE CONNECTION -->
+         
 
 <section class="downloads-section" id="downloads">
   <div class="container">
