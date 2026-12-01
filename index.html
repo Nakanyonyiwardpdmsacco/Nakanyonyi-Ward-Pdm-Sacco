@@ -436,7 +436,93 @@ Learn More About Membership →
 
     <div id="enterpriseGroupsList">
       Loading enterprise groups...
-    </div>
+    
+<!-- LOAD ENTERPRISE GROUPS FROM SUPABASE -->
+<script>
+window.openEnterpriseGroups = async function() {
+  const popup = document.getElementById("enterpriseGroupsPopup");
+  const list = document.getElementById("enterpriseGroupsList");
+
+  popup.style.display = "block";
+  list.textContent = "Loading enterprise groups...";
+
+  const { data: groups, error } = await saccoDB
+    .from("enterprise_groups")
+    .select("id, group_name, description, location")
+    .eq("is_active", true)
+    .order("group_name");
+
+  if (error) {
+    list.textContent = "Unable to load groups. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!groups || groups.length === 0) {
+    list.textContent = "No enterprise groups have been registered yet.";
+    return;
+  }
+
+  for (const group of groups) {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "border:1px solid #ddd;padding:18px;margin:15px 0;border-radius:10px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = group.group_name;
+    heading.style.color = "#075b36";
+    card.appendChild(heading);
+
+    const description = document.createElement("p");
+    description.textContent = group.description || "";
+    card.appendChild(description);
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + (group.location || "Not provided");
+    card.appendChild(location);
+
+    const memberHeading = document.createElement("h4");
+    memberHeading.textContent = "Group Members and Leaders";
+    card.appendChild(memberHeading);
+
+    const memberList = document.createElement("div");
+    memberList.textContent = "Loading members...";
+    card.appendChild(memberList);
+
+    list.appendChild(card);
+
+    const { data: members, error: memberError } = await saccoDB
+      .from("enterprise_group_members")
+      .select("full_name, position")
+      .eq("group_id", group.id)
+      .eq("public_visible", true)
+      .order("full_name");
+
+    memberList.replaceChildren();
+
+    if (memberError) {
+      memberList.textContent = "Unable to load members.";
+    } else if (!members || members.length === 0) {
+      memberList.textContent = "No members registered yet.";
+    } else {
+      members.forEach(member => {
+        const person = document.createElement("p");
+        person.textContent =
+          member.full_name + " — " + member.position;
+        memberList.appendChild(person);
+      });
+    }
+  }
+};
+
+window.closeEnterpriseGroups = function() {
+  document.getElementById("enterpriseGroupsPopup").style.display = "none";
+};
+</script>
+<!-- END ENTERPRISE GROUPS DATABASE CONNECTION -->
+</div>
   </div>
 </div>
 <!-- END ENTERPRISE GROUPS SECTION -->
