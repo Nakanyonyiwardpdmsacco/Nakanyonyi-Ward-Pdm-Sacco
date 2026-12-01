@@ -408,3 +408,35 @@ header nav a.active {
     display: none;
   }
 }
+/* SACCO CARD LINKS - PROFESSIONAL STYLE */
+
+main a,
+.card a,
+.text-link {
+  color: #08783d !important;
+  text-decoration: none !important;
+  font-weight: 700;
+}
+
+main a:hover,
+.card a:hover,
+.text-link:hover {
+  color: #c99b00 !important;
+  text-decoration: underline !important;
+}
+
+/* Improve card text appearance */
+
+.card {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card h3 {
+  color: #07552d;
+}
+
+.card p {
+  color: #444;
+  line-height: 1.7;
+}
