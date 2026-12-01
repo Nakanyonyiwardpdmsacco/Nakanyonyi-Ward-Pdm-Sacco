@@ -166,3 +166,91 @@ input, select, textarea {
     flex-wrap: wrap;
   }
 }
+/* NAKANYONYI SACCO DOWNLOAD SECTION */
+
+.downloads-section {
+  background: #f5f8f3;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.downloads-section h2 {
+  color: #07552d;
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.downloads-section > .container > p {
+  color: #555;
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+
+.downloads-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.download-card {
+  background: #ffffff;
+  padding: 30px 20px;
+  border-radius: 15px;
+  border-bottom: 5px solid #e6b800;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.10);
+  transition: transform 0.3s ease;
+}
+
+.download-card:hover {
+  transform: translateY(-5px);
+}
+
+.download-card .iconbox {
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+.download-card h3 {
+  color: #07552d;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.download-card p {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.download-card .btn {
+  display: inline-block;
+  background: #08783d;
+  color: white;
+  padding: 13px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.download-card .btn:hover {
+  background: #e6b800;
+  color: #064522;
+}
+
+/* MOBILE PHONE DISPLAY */
+
+@media (max-width: 768px) {
+  .downloads-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .downloads-section {
+    padding: 40px 15px;
+  }
+
+  .download-card {
+    padding: 25px 18px;
+  }
+}
