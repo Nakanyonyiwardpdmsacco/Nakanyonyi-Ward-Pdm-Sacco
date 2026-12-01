@@ -254,3 +254,157 @@ input, select, textarea {
     padding: 25px 18px;
   }
 }
+/* PROFESSIONAL SACCO HEADER */
+
+.topbar {
+  background: #075b35;
+  color: white;
+  padding: 8px 15px;
+  font-size: 13px;
+}
+
+.topbar .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+}
+
+header {
+  background: #043c25;
+  color: white;
+  position: relative;
+  z-index: 1000;
+}
+
+.navwrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 15px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+}
+
+.brand strong {
+  display: block;
+  color: white;
+  font-size: 17px;
+}
+
+.brand small {
+  display: block;
+  color: #e6c45b;
+  font-size: 11px;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+header nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+header nav a:hover,
+header nav a.active {
+  color: #e6b800;
+}
+
+.nav-cta {
+  background: #e6b800;
+  color: #043c25 !important;
+  padding: 11px 15px;
+  border-radius: 25px;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* MOBILE HEADER */
+
+@media (max-width: 768px) {
+  .topbar .container {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .navwrap {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .brand {
+    flex: 1;
+  }
+
+  .brand img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand strong {
+    font-size: 13px;
+  }
+
+  .brand small {
+    font-size: 9px;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #e6b800;
+    color: #043c25;
+    border: none;
+    border-radius: 10px;
+    font-size: 20px;
+  }
+
+  header nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+    background: #043c25;
+  }
+
+  header nav.open {
+    display: flex;
+  }
+
+  header nav a {
+    padding: 12px 15px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .nav-cta {
+    display: none;
+  }
+}
