@@ -381,6 +381,108 @@ Learn More About Membership →
 }
 </style>
 
+<!-- SACCO ADMINISTRATOR ACCESS -->
+<section style="text-align:center;padding:20px;background:#f1f8f4;">
+  <button onclick="openSaccoAdmin()" style="
+    background:#075b36;
+    color:white;
+    padding:13px 22px;
+    border:0;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+  ">
+    🔐 SACCO ADMINISTRATOR LOGIN
+  </button>
+</section>
+
+<!-- ADMINISTRATOR LOGIN -->
+<div id="saccoAdminLogin" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.8);
+  z-index:100001;
+  padding:20px;
+  overflow:auto;
+">
+  <div style="background:white;color:#222;
+    max-width:450px;margin:50px auto;padding:25px;
+    border-radius:12px;">
+
+    <button onclick="closeSaccoAdmin()" style="float:right;">
+      CLOSE ✕
+    </button>
+
+    <h2 style="color:#075b36;">Administrator Login</h2>
+
+    <input id="adminEmail" type="email"
+      placeholder="Administrator email"
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <input id="adminPassword" type="password"
+      placeholder="Password"
+      style="width:100%;padding:12px;margin:10px 0;">
+
+    <button onclick="loginSaccoAdmin()" style="
+      background:#075b36;color:white;
+      padding:12px;width:100%;border:0;
+      border-radius:7px;">
+      LOGIN
+    </button>
+
+    <p id="adminLoginMessage">
+<!-- SECURE SACCO ADMINISTRATOR LOGIN -->
+<script>
+window.openSaccoAdmin = function() {
+  document.getElementById("saccoAdminLogin").style.display = "block";
+};
+
+window.closeSaccoAdmin = function() {
+  document.getElementById("saccoAdminLogin").style.display = "none";
+};
+
+window.loginSaccoAdmin = async function() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminLoginMessage");
+
+  message.textContent = "Checking login details...";
+
+  try {
+    const { data, error } = await saccoDB.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+
+    const { data: admin, error: adminError } = await saccoDB
+      .from("sacco_admins")
+      .select("user_id")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (adminError || !admin) {
+      await saccoDB.auth.signOut();
+      throw new Error("You are not authorised as a SACCO administrator.");
+    }
+
+    message.textContent = "Login successful!";
+
+    window.openSaccoDashboard();
+
+  } catch (error) {
+    message.textContent = error.message;
+  }
+};
+</script>
+<!-- END SECURE ADMIN LOGIN -->
+</p>
+  </div>
+</div>
+<!-- END ADMINISTRATOR ACCESS -->
+
 <!-- ENTERPRISE GROUPS SECTION -->
 <section id="enterprise-groups-section" style="
   background:#075b36;
