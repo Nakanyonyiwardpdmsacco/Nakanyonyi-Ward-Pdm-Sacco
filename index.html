@@ -381,6 +381,66 @@ Learn More About Membership →
 }
 </style>
 
+<!-- ENTERPRISE GROUPS SECTION -->
+<section id="enterprise-groups-section" style="
+  background:#075b36;
+  color:white;
+  text-align:center;
+  padding:40px 20px;
+">
+  <h2>OUR ENTERPRISE GROUPS</h2>
+
+  <p>
+    Discover the enterprise groups operating
+    under Nakanyonyi Ward PDM SACCO.
+  </p>
+
+  <button onclick="openEnterpriseGroups()" style="
+    background:#f0c419;
+    color:#075b36;
+    border:0;
+    padding:14px 25px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+  ">
+    VIEW ENTERPRISE GROUPS
+  </button>
+</section>
+
+<!-- ENTERPRISE GROUPS POPUP -->
+<div id="enterpriseGroupsPopup" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  z-index:99999;
+  padding:20px;
+  overflow:auto;
+">
+  <div style="
+    background:white;
+    color:#222;
+    max-width:700px;
+    margin:40px auto;
+    padding:25px;
+    border-radius:12px;
+  ">
+    <button onclick="closeEnterpriseGroups()" style="float:right;">
+      CLOSE ✕
+    </button>
+
+    <h2 style="color:#075b36;">
+      ENTERPRISE GROUPS DIRECTORY
+    </h2>
+
+    <div id="enterpriseGroupsList">
+      Loading enterprise groups...
+    </div>
+  </div>
+</div>
+<!-- END ENTERPRISE GROUPS SECTION -->
+
    
 <!-- SUPABASE DATABASE CONNECTION -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
