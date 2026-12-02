@@ -478,6 +478,281 @@ window.loginSaccoAdmin = async function() {
 };
 </script>
 <!-- END SECURE ADMIN LOGIN -->
+<!-- SACCO ADMINISTRATOR DASHBOARD -->
+<div id="saccoAdminDashboard" style="display:none; position:fixed; inset:0; z-index:10000; background:#f4f6f9; overflow-y:auto; padding:15px;">
+
+  <div style="max-width:750px; margin:auto; background:white; padding:20px; border-radius:12px;">
+
+    <h2 style="color:#087b3e;">NAKANYONYI WARD PDM SACCO</h2>
+    <h3>Administrator Dashboard</h3>
+
+    <button type="button" onclick="closeSaccoDashboard()" style="background:#b00020; color:white; padding:10px; border:0; border-radius:6px;">Logout</button>
+
+    <hr>
+
+    <h3>Create Enterprise Group</h3>
+
+    <input id="newGroupName" type="text" placeholder="Enterprise group name" style="width:100%; padding:12px; margin:6px 0;">
+
+    <textarea id="newGroupDescription" placeholder="Group description" style="width:100%; padding:12px; margin:6px 0;"></textarea>
+
+    <input id="newGroupLocation" type="text" placeholder="Group location" style="width:100%; padding:12px; margin:6px 0;">
+
+    <button type="button" onclick="addEnterpriseGroup()" style="background:#087b3e; color:white; padding:12px; border:0; border-radius:6px;">Save Group</button>
+
+    <hr>
+
+    <h3>Add Group Member</h3>
+
+    <select id="memberGroup" style="width:100%; padding:12px; margin:6px 0;">
+      <option value="">Select enterprise group</option>
+    </select>
+
+    <input id="memberFullName" type="text" placeholder="Member full name" style="width:100%; padding:12px; margin:6px 0;">
+
+    <select id="memberPosition" style="width:100%; padding:12px; margin:6px 0;">
+      <option value="Member">Member</option>
+      <option value="Chairperson">Chairperson</option>
+      <option value="Vice Chairperson">Vice Chairperson</option>
+      <option value="Secretary">Secretary</option>
+      <option value="Treasurer">Treasurer</option>
+    </select>
+
+    <label>
+      <input id="memberPublicVisible" type="checkbox" checked>
+      Show this member in the public directory
+    </label>
+
+    <br><br>
+
+    <button type="button" onclick="addEnterpriseMember()" style="background:#087b3e; color:white; padding:12px; border:0; border-radius:6px;">Save Member</button>
+
+    <hr>
+
+    <h3>Manage Enterprise Groups</h3>
+    <div id="adminEnterpriseGroups">Loading groups...</div>
+
+    <p id="dashboardMessage"></p>
+
+  </div>
+</div>
+<!-- END SACCO ADMINISTRATOR DASHBOARD -->
+
+<!-- SACCO DASHBOARD FUNCTIONS -->
+<script>
+window.openSaccoDashboard = async function() {
+  const { data: sessionData } = await saccoDB.auth.getSession();
+
+  if (!sessionData.session) {
+    alert("Please log in first.");
+    return;
+  }
+
+  document.getElementById("saccoAdminLogin").style.display = "none";
+  document.getElementById("saccoAdminDashboard").style.display = "block";
+
+  await loadAdminGroups();
+};
+
+window.closeSaccoDashboard = async function() {
+  await saccoDB.auth.signOut();
+  document.getElementById("saccoAdminDashboard").style.display = "none";
+};
+
+window.loadAdminGroups = async function() {
+  const display = document.getElementById("adminEnterpriseGroups");
+  const selector = document.getElementById("memberGroup");
+
+  display.textContent = "Loading groups...";
+  selector.innerHTML = '<option value="">Select enterprise group</option>';
+
+  const { data: groups, error } = await saccoDB
+    .from("enterprise_groups")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    display.textContent = error.message;
+    return;
+  }
+
+  display.textContent = "";
+
+  groups.forEach(function(group) {
+    const option = document.createElement("option");
+    option.value = group.id;
+    option.textContent = group.group_name;
+    selector.appendChild(option);
+
+    const card = document.createElement("div");
+    card.style.cssText = "border:1px solid #ddd; padding:12px; margin:10px 0; border-radius:8px;";
+
+    const heading = document.createElement("h4");
+    heading.textContent = group.group_name;
+
+    const description = document.createElement("p");
+    description.textContent = group.description || "";
+
+    const location = document.createElement("p");
+    location.textContent = "Location: " + (group.location || "Not specified");
+
+    const membersButton = document.createElement("button");
+    membersButton.textContent = "View Members";
+    membersButton.type = "button";
+    membersButton.onclick = function() {
+      loadAdminMembers(group.id, card);
+    };
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete Group";
+    deleteButton.type = "button";
+    deleteButton.style.cssText = "background:#b00020; color:white; margin:6px; padding:8px; border:0;";
+    deleteButton.onclick = function() {
+      deleteEnterpriseGroup(group.id, group.group_name);
+    };
+
+    const membersArea = document.createElement("div");
+    membersArea.className = "admin-members-area";
+
+    card.append(heading, description, location, membersButton, deleteButton, membersArea);
+    display.appendChild(card);
+  });
+
+  if (groups.length === 0) {
+    display.textContent = "No enterprise groups have been added yet.";
+  }
+};
+
+window.addEnterpriseGroup = async function() {
+  const name = document.getElementById("newGroupName").value.trim();
+  const description = document.getElementById("newGroupDescription").value.trim();
+  const location = document.getElementById("newGroupLocation").value.trim();
+  const message = document.getElementById("dashboardMessage");
+
+  if (!name) {
+    message.textContent = "Please enter the group name.";
+    return;
+  }
+
+  const { error } = await saccoDB.from("enterprise_groups").insert([{
+    group_name: name,
+    description: description,
+    location: location,
+    is_active: true
+  }]);
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Enterprise group added successfully.";
+  document.getElementById("newGroupName").value = "";
+  document.getElementById("newGroupDescription").value = "";
+  document.getElementById("newGroupLocation").value = "";
+
+  await loadAdminGroups();
+};
+
+window.addEnterpriseMember = async function() {
+  const groupId = document.getElementById("memberGroup").value;
+  const fullName = document.getElementById("memberFullName").value.trim();
+  const position = document.getElementById("memberPosition").value;
+  const visible = document.getElementById("memberPublicVisible").checked;
+  const message = document.getElementById("dashboardMessage");
+
+  if (!groupId || !fullName) {
+    message.textContent = "Please select a group and enter the member's name.";
+    return;
+  }
+
+  const { error } = await saccoDB.from("enterprise_group_members").insert([{
+    group_id: groupId,
+    full_name: fullName,
+    position: position,
+    public_visible: visible
+  }]);
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Member added successfully.";
+  document.getElementById("memberFullName").value = "";
+
+  await loadAdminGroups();
+};
+
+window.loadAdminMembers = async function(groupId, card) {
+  const area = card.querySelector(".admin-members-area");
+  area.textContent = "Loading members...";
+
+  const { data: members, error } = await saccoDB
+    .from("enterprise_group_members")
+    .select("*")
+    .eq("group_id", groupId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    area.textContent = error.message;
+    return;
+  }
+
+  area.textContent = "";
+
+  members.forEach(function(member) {
+    const line = document.createElement("p");
+    line.textContent = member.full_name + " — " + member.position +
+      (member.public_visible ? " (Public)" : " (Hidden)");
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.type = "button";
+    remove.style.cssText = "margin-left:8px; background:#b00020; color:white; border:0; padding:5px;";
+    remove.onclick = async function() {
+      if (!confirm("Remove " + member.full_name + "?")) return;
+
+      const { error: deleteError } = await saccoDB
+        .from("enterprise_group_members")
+        .delete()
+        .eq("id", member.id);
+
+      if (deleteError) {
+        alert(deleteError.message);
+      } else {
+        loadAdminMembers(groupId, card);
+      }
+    };
+
+    line.appendChild(remove);
+    area.appendChild(line);
+  });
+
+  if (members.length === 0) {
+    area.textContent = "No members in this group yet.";
+  }
+};
+
+window.deleteEnterpriseGroup = async function(groupId, groupName) {
+  if (!confirm("Are you sure you want to delete " + groupName + "? Its members will also be deleted.")) return;
+
+  const { error } = await saccoDB
+    .from("enterprise_groups")
+    .delete()
+    .eq("id", groupId);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("dashboardMessage").textContent = "Group deleted.";
+  await loadAdminGroups();
+};
+</script>
+<!-- END SACCO DASHBOARD FUNCTIONS -->
+
 </p>
   </div>
 </div>
