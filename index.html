@@ -472,6 +472,11 @@ if (!admin) {
     throw new Error("Your account is not registered in sacco_admins.");
 }
 
+if (!admin) {
+    await saccoDB.auth.signOut();
+    throw new Error("Your account is not registered in sacco_admins.");
+}
+
     message.textContent = "Login successful!";
 
     window.openSaccoDashboard();
