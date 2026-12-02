@@ -463,10 +463,14 @@ window.loginSaccoAdmin = async function() {
       .eq("user_id", data.user.id)
       .maybeSingle();
 
-    if (adminError || !admin) {
-      await saccoDB.auth.signOut();
-      throw new Error("You are not authorised as a SACCO administrator.");
-    }
+    if (adminError) {
+    throw new Error("Administrator database error: " + adminError.message);
+}
+
+if (!admin) {
+    await saccoDB.auth.signOut();
+    throw new Error("Your account is not registered in sacco_admins.");
+}
 
     message.textContent = "Login successful!";
 
