@@ -923,25 +923,43 @@ window.openEnterpriseGroups = async function() {
     card.style.cssText =
       "border:1px solid #ddd;padding:18px;margin:15px 0;border-radius:10px;";
 
-    const heading = document.createElement("h3");
 
-    const description = document.createElement("p");
-    description.textContent = group.description || "";
-    card.appendChild(description);
+const heading = document.createElement("button");
+heading.type = "button";
+heading.textContent = group.group_name + " ▾";
+heading.style.cssText =
+  "display:block;width:100%;padding:14px;background:#075b36;color:white;border:0;border-radius:8px;font-size:17px;font-weight:bold;text-align:left;cursor:pointer;";
+card.appendChild(heading);
 
-    const location = document.createElement("p");
-    location.textContent = "Location: " + (group.location || "Not provided");
-    card.appendChild(location);
+const details = document.createElement("div");
+details.style.display = "none";
+details.style.padding = "12px";
 
-    const memberHeading = document.createElement("h4");
-    memberHeading.textContent = "Group Members and Leaders";
-    card.appendChild(memberHeading);
+const description = document.createElement("p");
+description.textContent = group.description || "";
+details.appendChild(description);
 
-    const memberList = document.createElement("div");
-    memberList.textContent = "Loading members...";
-    card.appendChild(memberList);
+const location = document.createElement("p");
+location.textContent = "Location: " + (group.location || "Not provided");
+details.appendChild(location);
 
-    list.appendChild(card);
+const memberHeading = document.createElement("h4");
+memberHeading.textContent = "Group Members and Leaders";
+details.appendChild(memberHeading);
+
+const memberList = document.createElement("div");
+memberList.textContent = "Loading members...";
+details.appendChild(memberList);
+
+heading.onclick = function() {
+  const isOpen = details.style.display === "block";
+  details.style.display = isOpen ? "none" : "block";
+  heading.textContent = group.group_name + (isOpen ? " ▾" : " ▴");
+};
+
+card.appendChild(details);
+list.appendChild(card);
+
 
     const { data: members, error: memberError } = await saccoDB
       .from("enterprise_group_members")
