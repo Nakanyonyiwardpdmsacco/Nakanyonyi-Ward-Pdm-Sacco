@@ -734,6 +734,73 @@ window.loadAdminMembers = async function(groupId, card) {
       }
     };
 
+const edit = document.createElement("button");
+edit.textContent = "Edit Member";
+edit.type = "button";
+edit.style.cssText = "margin-left:8px; background:#087f5b; color:white; padding:6px;";
+
+edit.onclick = async function() {
+  const name = prompt("Member full name:", member.full_name);
+  if (name === null) return;
+
+  const role = prompt("Member role:", member.position);
+  if (role === null) return;
+
+  const { data: details, error: readError } = await saccoDB
+    .from("enterprise_group_member_private")
+    .select("phone_number,nin_number")
+    .eq("member_id", member.id)
+    .maybeSingle();
+
+  if (readError) {
+    alert(readError.message);
+    return;
+  }
+
+  const phone = prompt(
+    "Phone number:",
+    details?.phone_number || ""
+  );
+  if (phone === null) return;
+
+  const nin = prompt(
+    "NIN number:",
+    details?.nin_number || ""
+  );
+  if (nin === null) return;
+
+  const { error: privateError } = await saccoDB
+    .from("enterprise_group_member_private")
+    .upsert({
+      member_id: member.id,
+      phone_number: phone.trim(),
+      nin_number: nin.trim()
+    }, { onConflict: "member_id" });
+
+  if (privateError) {
+    alert(privateError.message);
+    return;
+  }
+
+  const { error: updateError } = await saccoDB
+    .from("enterprise_group_members")
+    .update({
+      full_name: name.trim(),
+      position: role.trim()
+    })
+    .eq("id", member.id);
+
+  if (updateError) {
+    alert(updateError.message);
+    return;
+  }
+
+  alert("Member updated successfully!");
+  await loadAdminMembers(groupId, card);
+};
+
+line.appendChild(edit);
+
     line.appendChild(remove);
     area.appendChild(line);
   });
