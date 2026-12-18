@@ -121,32 +121,94 @@ Unity • Growth • Prosperity
 </div>
 
 <script>
-let selectedRole="member";
 
-function chooseRole(role){
- selectedRole=role;
- document.getElementById("memberTab").classList.toggle(
- "active",role==="member");
- document.getElementById("adminTab").classList.toggle(
- "active",role==="admin");
+<script>
+const saccoDB = window.supabase.createClient(
+  "https://vmlsytfzcirpdjoggcwd.supabase.co",
+  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+let selectedRole = "member";
+
+function chooseRole(role) {
+  selectedRole = role;
+  document.getElementById("memberTab").classList.toggle(
+    "active", role === "member"
+  );
+  document.getElementById("adminTab").classList.toggle(
+    "active", role === "admin"
+  );
 }
 
-function togglePassword(){
- const field=document.getElementById("password");
- field.type=field.type==="password"?"text":"password";
+function togglePassword() {
+  const field = document.getElementById("password");
+  field.type = field.type === "password" ? "text" : "password";
 }
 
-function forgotPassword(){
- document.getElementById("message").textContent=
- "Please contact the SACCO administrator for password assistance.";
+function showMessage(message, error = false) {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.style.color = error ? "#b42318" : "#08752d";
+}
+
+async function forgotPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    showMessage("Enter your email address first.", true);
+    return;
+  }
+
+  const { error } = await saccoDB.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/login.html"
+  });
+
+  showMessage(
+    error ? error.message : "Password recovery instructions requested. Check your email.",
+    !!error
+  );
 }
 
 document.getElementById("loginForm").addEventListener(
- "submit",function(event){
- event.preventDefault();
- document.getElementById("message").textContent=
- "Login interface created. Supabase connection will be configured in the next step.";
-});
+  "submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    showMessage("Signing in...");
+
+    const { data, error } = await saccoDB.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    if (selectedRole === "admin") {
+      const { data: admin, error: adminError } = await saccoDB
+        .from("sacco_admins")
+        .select("user_id")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (adminError || !admin) {
+        await saccoDB.auth.signOut();
+        showMessage("This account is not authorised as an administrator.", true);
+        return;
+      }
+
+      showMessage("Administrator login successful. Dashboard setup is next.");
+    } else {
+      showMessage("Member login successful. Member dashboard setup is next.");
+    }
+  }
+);
+</script>
+
 </script>
 </body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </html>
