@@ -71,7 +71,7 @@ input{
 </head>
 <body>
 <div class="login-card">
-<img class="logo" src="images/nakanyonyi-logo.jpg"
+<img class="logo" src="images/Official_Logo.jpg"
  alt="Nakanyonyi Ward PDM SACCO official logo"
  onerror="this.style.display='none'">
 
