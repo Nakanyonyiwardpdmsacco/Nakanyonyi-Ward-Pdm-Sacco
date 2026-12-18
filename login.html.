@@ -1,1 +1,153 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nakanyonyi Ward PDM SACCO | Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#075b24,#0c8b38);
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+}
+.login-card{
+ background:white;
+ width:100%;
+ max-width:430px;
+ border-radius:22px;
+ padding:28px 24px;
+ box-shadow:0 15px 45px #003b1b66;
+ text-align:center;
+}
+.logo{
+ width:125px;height:125px;
+ object-fit:contain;
+ margin-bottom:10px;
+}
+h1{font-size:23px;color:#08752d;margin:8px 0}
+.tagline{color:#b18a00;font-weight:bold;font-size:12px}
+.subtitle{color:#667085;font-size:14px;margin:12px 0 24px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{
+ flex:1;padding:13px 5px;
+ border:1px solid #ddd;border-radius:9px;
+ background:#f4f6f4;color:#333;font-weight:bold;
+}
+.tabs button.active{
+ background:#08752d;color:white;border-color:#08752d;
+}
+label{display:block;text-align:left;font-size:13px;
+ font-weight:bold;margin:14px 0 7px;color:#344054}
+input{
+ width:100%;padding:14px;border:1px solid #d0d5dd;
+ border-radius:9px;font-size:15px;
+}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.show{
+ position:absolute;right:10px;top:50%;
+ transform:translateY(-50%);
+ border:0;background:none;color:#08752d;font-weight:bold;
+}
+.submit{
+ width:100%;padding:15px;margin-top:22px;
+ border:0;border-radius:10px;background:#08752d;
+ color:white;font-size:16px;font-weight:bold;
+}
+.submit:active{background:#05551f}
+.links{margin-top:18px;font-size:13px}
+.links a{color:#08752d;text-decoration:none}
+#message{font-size:13px;margin-top:15px;color:#b42318}
+.footer{margin-top:25px;border-top:1px solid #eee;
+ padding-top:17px;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+<div class="login-card">
+<img class="logo" src="images/nakanyonyi-logo.jpg"
+ alt="Nakanyonyi Ward PDM SACCO official logo"
+ onerror="this.style.display='none'">
+
+<div class="tagline">UNITY • GROWTH • PROSPERITY</div>
+<h1>NAKANYONYI WARD</h1>
+<h2 style="font-size:17px;color:#1746c7;margin:5px">
+NORTH DIVISION PDM SACCO
+</h2>
+<p class="subtitle">Welcome to your secure SACCO portal</p>
+
+<div class="tabs">
+<button type="button" class="active" id="memberTab"
+ onclick="chooseRole('member')">Member Login</button>
+<button type="button" id="adminTab"
+ onclick="chooseRole('admin')">Administrator</button>
+</div>
+
+<form id="loginForm">
+<label for="email">Email Address</label>
+<input id="email" type="email"
+ placeholder="Enter your email address" required>
+
+<label for="password">Password</label>
+<div class="password-wrap">
+<input id="password" type="password"
+ placeholder="Enter your password" required>
+<button class="show" type="button"
+ onclick="togglePassword()">Show</button>
+</div>
+
+<button class="submit" type="submit">SIGN IN</button>
+</form>
+
+<div class="links">
+<a href="#" onclick="forgotPassword();return false">
+Forgot your password?
+</a>
+</div>
+
+<div id="message" role="status"></div>
+
+<div class="footer">
+NAKANYONYI WARD PDM SACCO<br>
+Secure Member & Administrator Access<br>
+Unity • Growth • Prosperity
+</div>
+</div>
+
+<script>
+let selectedRole="member";
+
+function chooseRole(role){
+ selectedRole=role;
+ document.getElementById("memberTab").classList.toggle(
+ "active",role==="member");
+ document.getElementById("adminTab").classList.toggle(
+ "active",role==="admin");
+}
+
+function togglePassword(){
+ const field=document.getElementById("password");
+ field.type=field.type==="password"?"text":"password";
+}
+
+function forgotPassword(){
+ document.getElementById("message").textContent=
+ "Please contact the SACCO administrator for password assistance.";
+}
+
+document.getElementById("loginForm").addEventListener(
+ "submit",function(event){
+ event.preventDefault();
+ document.getElementById("message").textContent=
+ "Login interface created. Supabase connection will be configured in the next step.";
+});
+</script>
+</body>
+</html>
+
