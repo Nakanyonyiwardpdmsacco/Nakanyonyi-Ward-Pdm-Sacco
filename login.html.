@@ -148,6 +148,6 @@ document.getElementById("loginForm").addEventListener(
  "Login interface created. Supabase connection will be configured in the next step.";
 });
 </script>
-</body>
+</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </html>
 
