@@ -1,1 +1,230 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SACCO Receipts</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183522}
+header{background:#075b24;color:white;text-align:center;padding:20px}
+main{max-width:850px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+select,button{padding:12px;border-radius:7px;border:1px solid #bbb;margin:5px;max-width:100%}
+button{background:#087b35;color:white;border:0;cursor:pointer}
+#message{padding:12px;background:#fff3cd;border-radius:8px;margin-bottom:15px}
+#receipt{display:none;border:2px solid #075b24;padding:25px;background:white}
+.logo{width:90px;height:90px;object-fit:contain}
+.center{text-align:center}
+.line{border-bottom:1px dashed #888;padding:10px 0}
+.value{float:right;font-weight:bold}
+.total{font-size:22px;color:#075b24;font-weight:bold}
+.footer{text-align:center;margin-top:25px;font-size:13px}
+@media print{
+ body{background:white}
+ header,.controls,#message,.no-print{display:none!important}
+ main{margin:0;padding:0}
+ .card{box-shadow:none;border:0}
+ #receipt{display:block!important;border:2px solid #075b24}
+}
+</style>
+</head>
+<body>
+<header>
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>Receipt Management</h3>
+</header>
+<main>
+<div id="message">Checking administrator access...</div>
+
+<div class="card controls">
+<h3>Generate Receipt</h3>
+<label>Transaction type</label><br>
+<select id="type" style="width:100%" onchange="loadTransactions()">
+<option value="">Choose transaction type</option>
+<option value="deposit">Savings Deposit</option>
+<option value="withdrawal">Savings Withdrawal</option>
+<option value="repayment">Loan Repayment</option>
+<option value="disbursement">Loan Disbursement</option>
+</select>
+<br>
+<label>Recorded transaction</label><br>
+<select id="transaction" style="width:100%">
+<option value="">Choose transaction first</option>
+</select>
+<br>
+<button onclick="generateReceipt()">Generate Receipt</button>
+<button onclick="window.print()">Print Receipt</button>
+</div>
+
+<div id="receipt">
+<div class="center">
+<img src="images/Official_Logo.jpg" class="logo" alt="SACCO Logo">
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<p>Northern Division, Uganda</p>
+<p>Katwe Nakanyonyi Bukware Road</p>
+<p>Tel: +256754686876 / +256764287478</p>
+<h2>OFFICIAL PAYMENT RECEIPT</h2>
+</div>
+<div class="line">Receipt No: <span class="value" id="receiptNo"></span></div>
+<div class="line">Date: <span class="value" id="receiptDate"></span></div>
+<div class="line">Member Name: <span class="value" id="memberName"></span></div>
+<div class="line">Membership No: <span class="value" id="memberNo"></span></div>
+<div class="line">Transaction: <span class="value" id="transactionType"></span></div>
+<div class="line">Reference: <span class="value" id="reference"></span></div>
+<div class="line">Description: <span class="value" id="description"></span></div>
+<div class="line total">Amount: <span class="value" id="amount"></span></div>
+<div class="footer">
+<p>Received and recorded by Nakanyonyi Ward PDM SACCO.</p>
+<p>Thank you for supporting our SACCO.</p>
+<p><b>Unity • Growth • Prosperity</b></p>
+</div>
+</div>
+
+<div class="center no-print">
+<button onclick="location.href='admin-dashboard.html'">Back to Dashboard</button>
+</div>
+</main>
+
+<script>
+const saccoDB=supabase.createClient(
+ "https://vmlsytfzcirpdjoggcwd.supabase.co",
+ "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+let records=[];
+
+async function start(){
+ const msg=document.getElementById("message");
+ try{
+  const {data,error}=await saccoDB.auth.getSession();
+  if(error)throw error;
+  if(!data.session){location.href="login.html";return;}
+
+  const {data:admin,error:ae}=await saccoDB
+   .from("sacco_admins").select("user_id")
+   .eq("user_id",data.session.user.id).maybeSingle();
+
+  if(ae)throw ae;
+  if(!admin){
+   msg.textContent="You are not authorised as a SACCO administrator.";
+   return;
+  }
+  msg.textContent="Administrator verified. Select a transaction.";
+ }catch(e){msg.textContent="Error: "+e.message;}
+}
+
+async function loadTransactions(){
+ const type=document.getElementById("type").value;
+ const select=document.getElementById("transaction");
+ select.innerHTML='<option value="">Loading transactions...</option>';
+ records=[];
+ if(!type)return;
+
+ try{
+  let table,column,filter=[];
+  if(type==="deposit"||type==="withdrawal"){
+   table="sacco_savings";
+   column="transaction_date";
+   filter=[["transaction_type",type==="deposit"?"Deposit":"Withdrawal"]];
+  }else if(type==="repayment"){
+   table="sacco_loan_repayments";
+   column="payment_date";
+  }else{
+   table="sacco_loan_disbursements";
+   column="disbursement_date";
+  }
+
+  let q=saccoDB.from(table).select("*").order(column,{ascending:false});
+  filter.forEach(f=>q=q.eq(f[0],f[1]));
+  const {data,error}=await q;
+  if(error)throw error;
+  records=data||[];
+
+  select.innerHTML='<option value="">Choose a transaction</option>';
+  for(let i=0;i<records.length;i++){
+   let r=records[i];
+   let memberName="Loan transaction";
+   if(type==="deposit"||type==="withdrawal"){
+    const {data:m,error:me}=await saccoDB.from("sacco_members")
+     .select("full_name").eq("id",r.member_id).maybeSingle();
+    if(me)throw me;
+    memberName=m?.full_name||"Member";
+   }else{
+    const {data:l,error:le}=await saccoDB.from("sacco_loans")
+     .select("member_id").eq("id",r.loan_id).maybeSingle();
+    if(le)throw le;
+    if(l){
+     const {data:m,error:me}=await saccoDB.from("sacco_members")
+      .select("full_name").eq("id",l.member_id).maybeSingle();
+     if(me)throw me;
+     memberName=m?.full_name||"Member";
+    }
+   }
+   const option=document.createElement("option");
+   option.value=i;
+   option.textContent=memberName+" — UGX "+
+    Number(r.amount).toLocaleString()+" — "+(r.reference_number||"No reference");
+   select.appendChild(option);
+  }
+  if(!records.length)select.innerHTML='<option value="">No transactions found</option>';
+ }catch(e){
+  select.innerHTML='<option value="">Could not load transactions</option>';
+  document.getElementById("message").textContent="Error: "+e.message;
+ }
+}
+
+async function generateReceipt(){
+ try{
+  const type=document.getElementById("type").value;
+  const index=document.getElementById("transaction").value;
+  if(!type||index===""){
+   alert("Please select a transaction.");
+   return;
+  }
+
+  const r=records[Number(index)];
+  let memberId=r.member_id;
+
+  if(type==="repayment"||type==="disbursement"){
+   const {data:l,error}=await saccoDB.from("sacco_loans")
+    .select("member_id").eq("id",r.loan_id).single();
+   if(error)throw error;
+   memberId=l.member_id;
+  }
+
+  const {data:m,error:me}=await saccoDB.from("sacco_members")
+   .select("full_name,membership_number").eq("id",memberId).single();
+  if(me)throw me;
+
+  const date=type==="deposit"||type==="withdrawal"
+   ?r.transaction_date:type==="repayment"?r.payment_date:r.disbursement_date;
+
+  const labels={
+   deposit:"Savings Deposit",
+   withdrawal:"Savings Withdrawal",
+   repayment:"Loan Repayment",
+   disbursement:"Loan Disbursement"
+  };
+
+  document.getElementById("receiptNo").textContent=r.reference_number||("SACCO-"+r.id);
+  document.getElementById("receiptDate").textContent=date||"-";
+  document.getElementById("memberName").textContent=m.full_name;
+  document.getElementById("memberNo").textContent=m.membership_number||"-";
+  document.getElementById("transactionType").textContent=labels[type];
+  document.getElementById("reference").textContent=r.reference_number||"-";
+  document.getElementById("description").textContent=r.description||"-";
+  document.getElementById("amount").textContent="UGX "+Number(r.amount).toLocaleString();
+  document.getElementById("receipt").style.display="block";
+  document.getElementById("message").textContent="Receipt generated successfully.";
+ }catch(e){
+  document.getElementById("message").textContent="Could not generate receipt: "+e.message;
+ }
+}
+start();
+</script>
+</body>
+</html>
+
