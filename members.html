@@ -93,7 +93,7 @@ const saccoDB = window.supabase.createClient(
 );
 
 let members = [];
-
+let editingMemberId = null;
 async function checkAdmin(){
 const {data,error} = await saccoDB.auth.getSession();
 
