@@ -202,12 +202,44 @@ button.textContent="Submitting application...";
 
 try{
 
+const photoFile = document.getElementById("memberPhoto").files[0];
+
+if (!photoFile) {
+  throw new Error("Please upload your passport photograph.");
+}
+
+if (photoFile.size > 5 * 1024 * 1024) {
+  throw new Error("Photo must not exceed 5 MB.");
+}
+
+if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
+  throw new Error("Please upload a JPG, PNG or WEBP photograph.");
+}
+
+const extension = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp"
+}[photoFile.type];
+
+const photoPath = "applications/" + crypto.randomUUID() + "." + extension;
+
+const { error: uploadError } = await db.storage
+  .from("member-photos")
+  .upload(photoPath, photoFile, {
+    contentType: photoFile.type,
+    upsert: false
+  });
+
+if (uploadError) throw uploadError;
+
+application.photo_path = photoPath;
+
 const {error} = await db
-.from("membership_applications")
-.insert([application]);
+  .from("membership_applications")
+  .insert([application]);
 
 if(error) throw error;
-
 message.textContent=
 "Your application has been submitted successfully. It is now awaiting SACCO administrator approval.";
 
