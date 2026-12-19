@@ -1,1 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Summary | Nakanyonyi Ward PDM SACCO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183522}
+header{background:#075b24;color:white;padding:22px;text-align:center}
+main{max-width:1050px;margin:25px auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:white;padding:22px;border-radius:13px;box-shadow:0 3px 12px #0001}
+.card h3{margin:0 0 12px;font-size:16px}
+.amount{font-size:25px;font-weight:bold;color:#087b35}
+.note{font-size:12px;color:#667}
+button{background:#087b35;color:white;border:0;padding:12px 18px;border-radius:7px;margin:6px;cursor:pointer}
+#message{padding:12px;background:#fff3cd;border-radius:8px;margin:15px 0}
+</style>
+</head>
+<body>
+<header>
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>Financial Summary Dashboard</h3>
+</header>
+<main>
+<div id="message">Loading financial information...</div>
+<div class="grid">
+<div class="card"><h3>Total Savings</h3><div class="amount" id="savings">UGX 0</div></div>
+<div class="card"><h3>Cashbook Income</h3><div class="amount" id="income">UGX 0</div></div>
+<div class="card"><h3>Cashbook Expenses</h3><div class="amount" id="expenses">UGX 0</div></div>
+<div class="card"><h3>Cashbook Balance</h3><div class="amount" id="balance">UGX 0</div></div>
+<div class="card"><h3>Outstanding Loan Principal</h3><div class="amount" id="loans">UGX 0</div><div class="note">Disbursements less repayments; excludes interest.</div></div>
+</div>
+<div style="text-align:center;margin-top:25px">
+<button onclick="location.href='admin-dashboard.html'">Back to Dashboard</button>
+<button onclick="loadSummary()">Refresh Summary</button>
+</div>
+</main>
+<script>
+const SUPABASE_URL="https://vmlsytfzcirpdjoggcwd.supabase.co";
+const SUPABASE_KEY="sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+const saccoDB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const money=n=>"UGX "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+
+async function total(table,column,filters=[]){
+ let q=saccoDB.from(table).select(column);
+ for(const f of filters) q=q.eq(f[0],f[1]);
+ const {data,error}=await q;
+ if(error) throw error;
+ return (data||[]).reduce((s,r)=>s+Number(r[column]||0),0);
+}
+
+async function loadSummary(){
+ const msg=document.getElementById("message");
+ msg.textContent="Loading financial information...";
+ try{
+  const {data:sessionData}=await saccoDB.auth.getSession();
+  const session=sessionData.session;
+  if(!session){location.href="login.html";return;}
+
+  const {data:admin,error:adminError}=await saccoDB
+   .from("sacco_admins").select("user_id")
+   .eq("user_id",session.user.id).maybeSingle();
+
+  if(adminError) throw adminError;
+  if(!admin){msg.textContent="You are not authorised as a SACCO administrator.";return;}
+
+  const savings=await total("sacco_savings","amount",[["transaction_type","Deposit"]]);
+  const withdrawals=await total("sacco_savings","amount",[["transaction_type","Withdrawal"]]);
+  const income=await total("sacco_cashbook","amount",[["transaction_type","Income"]]);
+  const expenses=await total("sacco_cashbook","amount",[["transaction_type","Expense"]]);
+  const disbursed=await total("sacco_loan_disbursements","amount");
+  const repaid=await total("sacco_loan_repayments","amount");
+
+  document.getElementById("savings").textContent=money(savings-withdrawals);
+  document.getElementById("income").textContent=money(income);
+  document.getElementById("expenses").textContent=money(expenses);
+  document.getElementById("balance").textContent=money(income-expenses);
+  document.getElementById("loans").textContent=money(disbursed-repaid);
+  msg.textContent="Financial summary loaded successfully.";
+ }catch(e){
+  console.error(e);
+  msg.textContent="Could not load summary: "+e.message;
+ }
+}
+loadSummary();
+</script>
+</body>
+</html>
