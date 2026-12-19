@@ -344,9 +344,9 @@ document.getElementById("loginForm").addEventListener(
           return;
         }
 
-        showMessage(
-          "Administrator login successful. Dashboard setup is next."
-        );
+        showMessage("Login successful. Opening dashboard...");
+window.location.href = "admin-dashboard.html";
+return;
 
       } else {
         showMessage(
