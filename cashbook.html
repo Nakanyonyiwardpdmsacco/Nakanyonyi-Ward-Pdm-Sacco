@@ -1,1 +1,298 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakanyonyi SACCO Cashbook</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f2;font-family:Arial,sans-serif;color:#183522}
+header{background:#075b24;color:white;text-align:center;padding:20px}
+main{max-width:1100px;margin:auto;padding:15px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#08752d}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#e5f5e9;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #bbb;border-radius:7px;font-size:15px}
+button{background:#08752d;color:white;border:0;padding:12px 17px;border-radius:7px;margin:5px 3px;cursor:pointer}
+button:hover{background:#04551e}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e5f5e9}
+.message{padding:10px;border-radius:7px;margin-top:10px;display:none}
+.success{background:#e1f7e7;color:#075b24}
+.error{background:#ffe3e3;color:#9b1717}
+@media print{button,.no-print{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NAKANYONYI WARD PDM SACCO</h1>
+<p>OFFICIAL CASHBOOK MANAGEMENT SYSTEM</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Cashbook Summary</h2>
+<div class="stats">
+<div class="stat">Total Income<strong id="totalIncome">UGX 0</strong></div>
+<div class="stat">Total Expenses<strong id="totalExpenses">UGX 0</strong></div>
+<div class="stat">Closing Balance<strong id="closingBalance">UGX 0</strong></div>
+<div class="stat">Transactions<strong id="transactionCount">0</strong></div>
+</div>
+<p class="small">The closing balance below is based on the transactions displayed for the selected date range. For a full historical balance, select the entire period.</p>
+</div>
+
+<div class="card">
+<h2>Record Income or Expense</h2>
+<form id="cashbookForm">
+
+<label>Transaction Type</label>
+<select id="transactionType" required>
+<option value="Income">Money Received (Income)</option>
+<option value="Expense">Money Spent (Expense)</option>
+</select>
+
+<label>Category</label>
+<select id="category" required>
+<option value="">Select category</option>
+<option>Membership Fees</option>
+<option>Member Contributions</option>
+<option>Donations</option>
+<option>Interest Income</option>
+<option>Government Support</option>
+<option>Office Expenses</option>
+<option>Transport</option>
+<option>Stationery</option>
+<option>Bank Charges</option>
+<option>Other</option>
+</select>
+
+<label>Amount (UGX)</label>
+<input type="number" id="amount" min="1" step="0.01" required>
+
+<label>Transaction Date</label>
+<input type="date" id="transactionDate" required>
+
+<label>Reference Number (optional)</label>
+<input type="text" id="reference" placeholder="Receipt or payment reference">
+
+<label>Description</label>
+<textarea id="description" placeholder="Enter transaction details"></textarea>
+
+<button type="submit">Save Transaction</button>
+<div id="formMessage" class="message"></div>
+</form>
+</div>
+
+<div class="card no-print">
+<h2>Search Cashbook</h2>
+<label>From Date</label>
+<input type="date" id="fromDate">
+
+<label>To Date</label>
+<input type="date" id="toDate">
+
+<label>Transaction Type</label>
+<select id="filterType">
+<option value="">All Transactions</option>
+<option value="Income">Income</option>
+<option value="Expense">Expense</option>
+</select>
+
+<button onclick="displayTransactions()">Search</button>
+<button onclick="clearFilters()">Clear Filters</button>
+<button onclick="window.print()">Print Cashbook</button>
+<button onclick="location.href='admin-dashboard.html'">Back to Dashboard</button>
+</div>
+
+<div class="card">
+<h2>Cashbook Transaction History</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Type</th>
+<th>Category</th>
+<th>Amount</th>
+<th>Reference</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody id="transactionRows">
+<tr><td colspan="6">Loading transactions...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</main>
+
+<script>
+const SUPABASE_URL="https://vmlsytfzcirpdjoggcwd.supabase.co";
+const SUPABASE_KEY="sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+const saccoDB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let transactions=[];
+
+function money(value){
+ return "UGX "+Number(value||0).toLocaleString("en-UG");
+}
+
+function showMessage(message,error=false){
+ const box=document.getElementById("formMessage");
+ box.textContent=message;
+ box.className="message "+(error?"error":"success");
+ box.style.display="block";
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await saccoDB.auth.getSession();
+
+ if(error||!session){
+  alert("Please log in as a SACCO administrator.");
+  location.href="login.html";
+  return false;
+ }
+
+ const {data,error:adminError}=await saccoDB
+ .from("sacco_admins")
+ .select("user_id")
+ .eq("user_id",session.user.id)
+ .maybeSingle();
+
+ if(adminError||!data){
+  alert("You are not authorised as an administrator.");
+  location.href="login.html";
+  return false;
+ }
+
+ return true;
+}
+
+async function loadTransactions(){
+ const {data,error}=await saccoDB
+ .from("sacco_cashbook")
+ .select("*")
+ .order("transaction_date",{ascending:false})
+ .order("created_at",{ascending:false});
+
+ if(error)throw error;
+ transactions=data||[];
+ displayTransactions();
+}
+
+function displayTransactions(){
+ const from=document.getElementById("fromDate").value;
+ const to=document.getElementById("toDate").value;
+ const type=document.getElementById("filterType").value;
+
+ if(from&&to&&from>to){
+  alert("From date cannot be later than To date.");
+  return;
+ }
+
+ const filtered=transactions.filter(t=>{
+  const date=String(t.transaction_date).slice(0,10);
+  return (!from||date>=from)&&(!to||date<=to)&&(!type||t.transaction_type===type);
+ });
+
+ const income=filtered.filter(t=>t.transaction_type==="Income")
+  .reduce((s,t)=>s+Number(t.amount),0);
+
+ const expenses=filtered.filter(t=>t.transaction_type==="Expense")
+  .reduce((s,t)=>s+Number(t.amount),0);
+
+ document.getElementById("totalIncome").textContent=money(income);
+ document.getElementById("totalExpenses").textContent=money(expenses);
+ document.getElementById("closingBalance").textContent=money(income-expenses);
+ document.getElementById("transactionCount").textContent=filtered.length;
+
+ const rows=document.getElementById("transactionRows");
+ rows.innerHTML="";
+
+ if(!filtered.length){
+  rows.innerHTML='<tr><td colspan="6">No transactions found.</td></tr>';
+  return;
+ }
+
+ filtered.forEach(t=>{
+  const tr=document.createElement("tr");
+
+  [
+   t.transaction_date,
+   t.transaction_type,
+   t.category,
+   money(t.amount),
+   t.reference_number||"-",
+   t.description||"-"
+  ].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+
+  rows.appendChild(tr);
+ });
+}
+
+document.getElementById("cashbookForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const record={
+  transaction_type:document.getElementById("transactionType").value,
+  category:document.getElementById("category").value,
+  amount:Number(document.getElementById("amount").value),
+  transaction_date:document.getElementById("transactionDate").value,
+  reference_number:document.getElementById("reference").value.trim()||null,
+  description:document.getElementById("description").value.trim()
+ };
+
+ const {error}=await saccoDB.from("sacco_cashbook").insert([record]);
+
+ if(error){
+  showMessage(error.message,true);
+  return;
+ }
+
+ showMessage("Transaction saved successfully.");
+ e.target.reset();
+ document.getElementById("transactionDate").value=
+  new Date().toLocaleDateString("en-CA");
+
+ await loadTransactions();
+});
+
+function clearFilters(){
+ document.getElementById("fromDate").value="";
+ document.getElementById("toDate").value="";
+ document.getElementById("filterType").value="";
+ displayTransactions();
+}
+
+async function start(){
+ try{
+  if(!(await checkAdmin()))return;
+
+  document.getElementById("transactionDate").value=
+   new Date().toLocaleDateString("en-CA");
+
+  await loadTransactions();
+ }catch(error){
+  alert("Cashbook error: "+error.message);
+ }
+}
+
+start();
+</script>
+</body>
+</html>
+
