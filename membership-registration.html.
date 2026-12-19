@@ -5,8 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Online Membership Registration | Nakanyonyi Ward PDM SACCO</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
       background: #f3f7f3;
@@ -14,6 +18,7 @@
       padding: 20px;
       color: #222;
     }
+
     .container {
       max-width: 700px;
       margin: 20px auto;
@@ -22,13 +27,27 @@
       border-radius: 12px;
       box-shadow: 0 3px 15px rgba(0,0,0,.1);
     }
-    h1 { color: #176b36; text-align: center; }
-    .intro { text-align: center; line-height: 1.6; }
+
+    h1 {
+      color: #176b36;
+      text-align: center;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .intro {
+      text-align: center;
+      line-height: 1.6;
+    }
+
     label {
       display: block;
       margin-top: 15px;
       font-weight: bold;
     }
+
     input, select {
       width: 100%;
       padding: 12px;
@@ -37,6 +56,12 @@
       border-radius: 6px;
       font-size: 16px;
     }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
     button {
       width: 100%;
       padding: 15px;
@@ -49,15 +74,51 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button:hover { background: #105229; }
-    .note { font-size: 13px; color: #666; }
+
+    button:hover {
+      background: #105229;
+    }
+
+    button:disabled {
+      background: #888;
+      cursor: not-allowed;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    #message {
+      display: none;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .success {
+      display: block !important;
+      background: #e4f5e8;
+      color: #176b36;
+    }
+
+    .error {
+      display: block !important;
+      background: #ffe8e8;
+      color: #a00000;
+    }
   </style>
 </head>
+
 <body>
 
 <div class="container">
+
   <h1>NAKANYONYI WARD PDM SACCO</h1>
-  <h2 style="text-align:center;">Online Membership Registration</h2>
+
+  <h2>Online Membership Registration</h2>
 
   <p class="intro">
     Welcome! Complete this application form to apply
@@ -67,7 +128,7 @@
   <form id="membershipForm">
 
     <label>Full Name *</label>
-    <input type="text" name="fullname" required>
+    <input type="text" name="fullname" required autocomplete="name">
 
     <label>Date of Birth *</label>
     <input type="date" name="dob" required>
@@ -75,16 +136,16 @@
     <label>Gender *</label>
     <select name="gender" required>
       <option value="">Select Gender</option>
-      <option>Male</option>
-      <option>Female</option>
-      <option>Other</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
     </select>
 
     <label>National ID Number *</label>
     <input type="text" name="nationalid" required>
 
     <label>Phone Number *</label>
-    <input type="tel" name="phone" required>
+    <input type="tel" name="phone" required autocomplete="tel">
 
     <label>Village *</label>
     <input type="text" name="village" required>
@@ -102,8 +163,7 @@
     <input type="tel" name="kinphone" required>
 
     <label>
-      <input type="checkbox" name="consent" required
-        style="width:auto;">
+      <input type="checkbox" name="consent" required>
       I confirm that the information provided is correct
       and agree to have my application reviewed by the SACCO.
     </label>
@@ -111,21 +171,25 @@
     <p class="note">
       Your application will be submitted to the SACCO
       for review. Membership is subject to approval.
+      Your personal information will be accessible to
+      authorised SACCO administrators.
     </p>
 
-    <button type="submit">
+    <div id="message" role="status"></div>
+
+    <button type="submit" id="submitButton">
       Submit Membership Application via WhatsApp
     </button>
 
   </form>
-</div>
 
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL =
-"https://vmlsytfzcirpdjoggcwd.supabase.co";
+  "https://vmlsytfzcirpdjoggcwd.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
@@ -135,54 +199,76 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-document.getElementById("membershipForm")
-.addEventListener("submit", async function(e) {
+const membershipForm =
+  document.getElementById("membershipForm");
+
+const submitButton =
+  document.getElementById("submitButton");
+
+const messageBox =
+  document.getElementById("message");
+
+membershipForm.addEventListener("submit", async function(e) {
 
   e.preventDefault();
 
+  messageBox.className = "";
+  messageBox.textContent = "";
+
   const form = new FormData(this);
 
-  const whatsappWindow = window.open("about:blank", "_blank");
-
   const application = {
-    full_name: form.get("fullname"),
+    full_name: form.get("fullname").trim(),
     date_of_birth: form.get("dob"),
     gender: form.get("gender"),
-    national_id: form.get("nationalid"),
-    phone: form.get("phone"),
-    village: form.get("village"),
-    parish: form.get("parish"),
-    occupation: form.get("occupation"),
-    next_of_kin: form.get("nextofkin"),
-    next_of_kin_phone: form.get("kinphone")
+    national_id: form.get("nationalid").trim(),
+    phone: form.get("phone").trim(),
+    village: form.get("village").trim(),
+    parish: form.get("parish").trim(),
+    occupation: form.get("occupation").trim(),
+    next_of_kin: form.get("nextofkin").trim(),
+    next_of_kin_phone: form.get("kinphone").trim()
   };
 
-  const button = this.querySelector("button");
-  button.disabled = true;
-  button.textContent = "Submitting application...";
+  const whatsappWindow =
+    window.open("about:blank", "_blank");
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting application...";
 
   try {
-    const { error } = await db
+
+    const { data, error } = await db
       .from("membership_applications")
-      .insert([application]);
+      .insert([application])
+      .select("id")
+      .single();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
-    const message =
+    const whatsappMessage =
       "NAKANYONYI WARD PDM SACCO\n" +
       "NEW MEMBERSHIP APPLICATION\n\n" +
+      "Application ID: " + data.id + "\n" +
       "Applicant: " + application.full_name + "\n" +
       "Phone: " + application.phone + "\n" +
       "Village: " + application.village + "\n" +
       "Parish: " + application.parish + "\n\n" +
-      "A new application has been saved. " +
-      "Please review it in the SACCO database.";
+      "A new application has been submitted.\n" +
+      "Please review it in the SACCO administrator system.";
 
     const whatsappURL =
       "https://wa.me/256754686876?text=" +
-      encodeURIComponent(message);
+      encodeURIComponent(whatsappMessage);
 
-    alert("Application saved successfully!");
+    messageBox.textContent =
+      "Application submitted successfully! Your application is awaiting SACCO administrator approval.";
+
+    messageBox.className = "success";
+
+    membershipForm.reset();
 
     if (whatsappWindow) {
       whatsappWindow.location.href = whatsappURL;
@@ -190,26 +276,31 @@ document.getElementById("membershipForm")
       window.location.href = whatsappURL;
     }
 
-    this.reset();
-
   } catch (error) {
-    if (whatsappWindow) whatsappWindow.close();
 
-    alert(
-      "Application could not be saved. Please try again."
-    );
+    if (whatsappWindow) {
+      whatsappWindow.close();
+    }
 
-    console.error(error);
+    console.error("Membership application error:", error);
+
+    messageBox.textContent =
+      "Application could not be submitted: " +
+      (error.message || "Please try again.");
+
+    messageBox.className = "error";
 
   } finally {
-    button.disabled = false;
-    button.textContent =
+
+    submitButton.disabled = false;
+
+    submitButton.textContent =
       "Submit Membership Application via WhatsApp";
+
   }
 
 });
 </script>
-
 
 </body>
 </html>
