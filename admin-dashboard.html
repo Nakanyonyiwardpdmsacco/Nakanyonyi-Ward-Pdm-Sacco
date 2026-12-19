@@ -1,1 +1,231 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SACCO Administrator Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f6f4;
+ color:#26352b;
+}
+header{
+ background:#08752d;
+ color:white;
+ padding:22px 18px;
+}
+.header-content{
+ max-width:1100px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+}
+header h2{margin:0;font-size:19px}
+header p{margin:6px 0 0;font-size:12px}
+.logout{
+ background:#fff;
+ color:#08752d;
+ border:0;
+ padding:10px 15px;
+ border-radius:8px;
+ font-weight:bold;
+}
+.container{
+ max-width:1100px;
+ margin:25px auto;
+ padding:0 16px;
+}
+.welcome{
+ background:white;
+ padding:22px;
+ border-radius:14px;
+ box-shadow:0 3px 12px #0000000c;
+ margin-bottom:22px;
+}
+.welcome h2{color:#08752d;margin:0 0 8px}
+.welcome p{margin:0;color:#667085}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:16px;
+}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:14px;
+ box-shadow:0 3px 12px #0000000c;
+ border-left:5px solid #08752d;
+}
+.card .symbol{font-size:30px}
+.card h3{margin:12px 0 7px;color:#08752d}
+.card p{font-size:13px;color:#667085;line-height:1.5}
+.card button{
+ background:#08752d;
+ color:white;
+ border:0;
+ padding:10px 14px;
+ border-radius:7px;
+ font-weight:bold;
+}
+.status{
+ text-align:center;
+ padding:30px 15px;
+ color:#667085;
+}
+footer{
+ text-align:center;
+ color:#777;
+ font-size:12px;
+ padding:25px;
+}
+button{cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="header-content">
+  <div>
+   <h2>NAKANYONYI WARD PDM SACCO</h2>
+   <p>Administrator Control Panel</p>
+  </div>
+  <button class="logout" onclick="logout()">SIGN OUT</button>
+ </div>
+</header>
+
+<main class="container">
+
+ <section class="welcome">
+  <h2>Welcome, Administrator</h2>
+  <p>You are logged into the SACCO administration portal.</p>
+ </section>
+
+ <h2>Management Dashboard</h2>
+
+ <section class="grid">
+
+  <div class="card">
+   <div class="symbol">👥</div>
+   <h3>Members</h3>
+   <p>Manage SACCO member information and registrations.</p>
+   <button onclick="comingSoon('Member Management')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">💰</div>
+   <h3>Savings</h3>
+   <p>Manage member savings and savings records.</p>
+   <button onclick="comingSoon('Savings Management')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">📄</div>
+   <h3>Loan Applications</h3>
+   <p>Review and manage member loan applications.</p>
+   <button onclick="comingSoon('Loan Applications')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">💳</div>
+   <h3>Loan Repayments</h3>
+   <p>Record and monitor loan repayments.</p>
+   <button onclick="comingSoon('Loan Repayments')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">🏦</div>
+   <h3>Withdrawals</h3>
+   <p>Manage and review member savings withdrawals.</p>
+   <button onclick="comingSoon('Savings Withdrawals')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">🌱</div>
+   <h3>Enterprise Groups</h3>
+   <p>Manage enterprise groups and their members.</p>
+   <button onclick="comingSoon('Enterprise Groups')">Open</button>
+  </div>
+
+  <div class="card">
+   <div class="symbol">📊</div>
+   <h3>Reports</h3>
+   <p>View SACCO financial and management reports.</p>
+   <button onclick="comingSoon('Reports')">Open</button>
+  </div>
+
+ </section>
+
+ <div id="status" class="status">
+  Checking administrator access...
+ </div>
+
+</main>
+
+<footer>
+ Nakanyonyi Ward Northern Division PDM SACCO<br>
+ Unity • Growth • Prosperity
+</footer>
+
+<script>
+const saccoDB = window.supabase.createClient(
+ "https://vmlsytfzcirpdjoggcwd.supabase.co",
+ "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+async function checkAdministrator() {
+ try {
+  const {data: sessionData, error: sessionError} =
+   await saccoDB.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+   window.location.replace("login.html");
+   return;
+  }
+
+  const user = sessionData.session.user;
+
+  const {data: admin, error: adminError} = await saccoDB
+   .from("sacco_admins")
+   .select("user_id")
+   .eq("user_id", user.id)
+   .maybeSingle();
+
+  if (adminError || !admin) {
+   await saccoDB.auth.signOut();
+   window.location.replace("login.html");
+   return;
+  }
+
+  document.getElementById("status").textContent =
+   "Administrator access verified.";
+
+ } catch (error) {
+  document.getElementById("status").textContent =
+   "Unable to verify access. Please refresh the page.";
+ }
+}
+
+async function logout() {
+ await saccoDB.auth.signOut();
+ window.location.replace("login.html");
+}
+
+function comingSoon(section) {
+ alert(section + " will be connected in the next setup stage.");
+}
+
+checkAdministrator();
+</script>
+
+</body>
+</html>
