@@ -168,10 +168,14 @@ function displayMembers(list){
     editButton.textContent = "EDIT MEMBER";
     editButton.onclick = () => editMember(member);
 
-    card.append(name, details, status, editButton);
-    box.appendChild(card);
-  });
-}
+    const deleteButton = document.createElement("button");
+deleteButton.textContent = "DELETE MEMBER";
+deleteButton.style.background = "#b42318";
+deleteButton.style.marginLeft = "8px";
+
+deleteButton.onclick = () => deactivateMember(member);
+
+card.append(name, details, status, editButton, deleteButton);
 
 function editMember(member){
   editingMemberId = member.id;
@@ -191,7 +195,27 @@ function editMember(member){
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
+async function deactivateMember(member) {
+  const confirmed = confirm(
+    "Are you sure you want to deactivate " +
+    member.full_name + "?"
+  );
 
+  if (!confirmed) return;
+
+  const { error } = await saccoDB
+    .from("sacco_members")
+    .update({ status: "Inactive" })
+    .eq("id", member.id);
+
+  if (error) {
+    alert("Unable to deactivate member: " + error.message);
+    return;
+  }
+
+  alert("Member successfully deactivated.");
+  await loadMembers();
+    }
 
 document.getElementById("memberForm").addEventListener(
 "submit", async function(event) {
