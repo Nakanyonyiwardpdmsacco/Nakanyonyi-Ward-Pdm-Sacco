@@ -2,302 +2,242 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online Membership Registration | Nakanyonyi Ward PDM SACCO</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Membership Registration | Nakanyonyi Ward PDM SACCO</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f7f3;
-      margin: 0;
-      padding: 20px;
-      color: #222;
-    }
-
-    .container {
-      max-width: 700px;
-      margin: 20px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 3px 15px rgba(0,0,0,.1);
-    }
-
-    h1 {
-      color: #176b36;
-      text-align: center;
-    }
-
-    h2 {
-      text-align: center;
-    }
-
-    .intro {
-      text-align: center;
-      line-height: 1.6;
-    }
-
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin-top: 7px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-    }
-
-    input[type="checkbox"] {
-      width: auto;
-      margin-right: 8px;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      margin-top: 22px;
-      background: #176b36;
-      color: white;
-      border: none;
-      border-radius: 7px;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #105229;
-    }
-
-    button:disabled {
-      background: #888;
-      cursor: not-allowed;
-    }
-
-    .note {
-      font-size: 13px;
-      color: #666;
-      line-height: 1.5;
-    }
-
-    #message {
-      display: none;
-      padding: 12px;
-      margin-top: 15px;
-      border-radius: 6px;
-      line-height: 1.5;
-    }
-
-    .success {
-      display: block !important;
-      background: #e4f5e8;
-      color: #176b36;
-    }
-
-    .error {
-      display: block !important;
-      background: #ffe8e8;
-      color: #a00000;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f3f7f3;
+  margin:0;
+  padding:20px;
+  color:#222;
+}
+.container{
+  max-width:700px;
+  margin:20px auto;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 3px 15px rgba(0,0,0,.1);
+}
+h1{color:#176b36;text-align:center}
+h2{text-align:center}
+.intro{text-align:center;line-height:1.6}
+label{
+  display:block;
+  margin-top:15px;
+  font-weight:bold;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  margin-top:7px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:16px;
+}
+input[type=checkbox]{
+  width:auto;
+  margin-right:8px;
+}
+button{
+  width:100%;
+  padding:15px;
+  margin-top:22px;
+  background:#176b36;
+  color:white;
+  border:0;
+  border-radius:7px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{background:#888}
+.note{
+  font-size:13px;
+  color:#666;
+  line-height:1.5;
+}
+#message{
+  display:none;
+  padding:12px;
+  margin-top:15px;
+  border-radius:6px;
+  line-height:1.5;
+}
+.success{
+  display:block!important;
+  background:#e4f5e8;
+  color:#176b36;
+}
+.error{
+  display:block!important;
+  background:#ffe8e8;
+  color:#a00000;
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-  <h1>NAKANYONYI WARD PDM SACCO</h1>
+<h1>NAKANYONYI WARD PDM SACCO</h1>
+<h2>Online Membership Registration</h2>
 
-  <h2>Online Membership Registration</h2>
+<p class="intro">
+Welcome! Complete this application form to apply
+for membership in Nakanyonyi Ward PDM SACCO.
+</p>
 
-  <p class="intro">
-    Welcome! Complete this application form to apply
-    for membership in Nakanyonyi Ward PDM SACCO.
-  </p>
+<form id="membershipForm">
 
-  <form id="membershipForm">
+<label>Full Name *</label>
+<input type="text" name="fullname" required>
 
-    <label>Full Name *</label>
-    <input type="text" name="fullname" required autocomplete="name">
+<label>Date of Birth *</label>
+<input type="date" name="dob" required>
 
-    <label>Date of Birth *</label>
-    <input type="date" name="dob" required>
+<label>Gender *</label>
+<select name="gender" required>
+<option value="">Select Gender</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+<option value="Other">Other</option>
+</select>
 
-    <label>Gender *</label>
-    <select name="gender" required>
-      <option value="">Select Gender</option>
-      <option value="Male">Male</option>
-      <option value="Female">Female</option>
-      <option value="Other">Other</option>
-    </select>
+<label>National ID Number *</label>
+<input type="text" name="nationalid" required>
 
-    <label>National ID Number *</label>
-    <input type="text" name="nationalid" required>
+<label>Phone Number *</label>
+<input type="tel" name="phone" required>
 
-    <label>Phone Number *</label>
-    <input type="tel" name="phone" required autocomplete="tel">
+<label>Village *</label>
+<input type="text" name="village" required>
 
-    <label>Village *</label>
-    <input type="text" name="village" required>
+<label>Parish *</label>
+<input type="text" name="parish" required>
 
-    <label>Parish *</label>
-    <input type="text" name="parish" required>
+<label>Occupation *</label>
+<input type="text" name="occupation" required>
 
-    <label>Occupation *</label>
-    <input type="text" name="occupation" required>
+<label>Next of Kin *</label>
+<input type="text" name="nextofkin" required>
 
-    <label>Next of Kin *</label>
-    <input type="text" name="nextofkin" required>
+<label>Next of Kin Phone Number *</label>
+<input type="tel" name="kinphone" required>
 
-    <label>Next of Kin Phone Number *</label>
-    <input type="tel" name="kinphone" required>
+<label>
+<input type="checkbox" name="consent" required>
+I confirm that the information provided is correct
+and agree to have my application reviewed by the SACCO.
+</label>
 
-    <label>
-      <input type="checkbox" name="consent" required>
-      I confirm that the information provided is correct
-      and agree to have my application reviewed by the SACCO.
-    </label>
+<p class="note">
+Your application will be submitted for review.
+Membership is subject to SACCO administrator approval.
+</p>
 
-    <p class="note">
-      Your application will be submitted to the SACCO
-      for review. Membership is subject to approval.
-      Your personal information will be accessible to
-      authorised SACCO administrators.
-    </p>
+<div id="message" role="status"></div>
 
-    <div id="message" role="status"></div>
+<button type="submit" id="submitButton">
+Submit Membership Application
+</button>
 
-    <button type="submit" id="submitButton">
-      Submit Membership Application via WhatsApp
-    </button>
-
-  </form>
-
+</form>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL =
-  "https://vmlsytfzcirpdjoggcwd.supabase.co";
+"https://vmlsytfzcirpdjoggcwd.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+"sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-const membershipForm =
-  document.getElementById("membershipForm");
+const form = document.getElementById("membershipForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
 
-const submitButton =
-  document.getElementById("submitButton");
+form.addEventListener("submit", async function(e){
 
-const messageBox =
-  document.getElementById("message");
+e.preventDefault();
 
-membershipForm.addEventListener("submit", async function(e) {
+message.className="";
+message.textContent="";
 
-  e.preventDefault();
+const values = new FormData(form);
 
-  messageBox.className = "";
-  messageBox.textContent = "";
+const application = {
+full_name: values.get("fullname").trim(),
+date_of_birth: values.get("dob"),
+gender: values.get("gender"),
+national_id: values.get("nationalid").trim(),
+phone: values.get("phone").trim(),
+village: values.get("village").trim(),
+parish: values.get("parish").trim(),
+occupation: values.get("occupation").trim(),
+next_of_kin: values.get("nextofkin").trim(),
+next_of_kin_phone: values.get("kinphone").trim()
+};
 
-  const form = new FormData(this);
+button.disabled=true;
+button.textContent="Submitting application...";
 
-  const application = {
-    full_name: form.get("fullname").trim(),
-    date_of_birth: form.get("dob"),
-    gender: form.get("gender"),
-    national_id: form.get("nationalid").trim(),
-    phone: form.get("phone").trim(),
-    village: form.get("village").trim(),
-    parish: form.get("parish").trim(),
-    occupation: form.get("occupation").trim(),
-    next_of_kin: form.get("nextofkin").trim(),
-    next_of_kin_phone: form.get("kinphone").trim()
-  };
+try{
 
-  const whatsappWindow =
-    window.open("about:blank", "_blank");
+const {error} = await db
+.from("membership_applications")
+.insert([application]);
 
-  submitButton.disabled = true;
-  submitButton.textContent = "Submitting application...";
+if(error) throw error;
 
-  try {
+message.textContent=
+"Your application has been submitted successfully. It is now awaiting SACCO administrator approval.";
 
-    const { data, error } = await db
-      .from("membership_applications")
-      .insert([application])
-      .select("id")
-      .single();
+message.className="success";
 
-    if (error) {
-      throw error;
-    }
+const whatsappMessage=
+"NAKANYONYI WARD PDM SACCO\n"+
+"NEW MEMBERSHIP APPLICATION\n\n"+
+"Applicant: "+application.full_name+"\n"+
+"Phone: "+application.phone+"\n"+
+"Village: "+application.village+"\n"+
+"Parish: "+application.parish+"\n\n"+
+"A new application has been submitted. Please review it in the administrator system.";
 
-    const whatsappMessage =
-      "NAKANYONYI WARD PDM SACCO\n" +
-      "NEW MEMBERSHIP APPLICATION\n\n" +
-      "Application ID: " + data.id + "\n" +
-      "Applicant: " + application.full_name + "\n" +
-      "Phone: " + application.phone + "\n" +
-      "Village: " + application.village + "\n" +
-      "Parish: " + application.parish + "\n\n" +
-      "A new application has been submitted.\n" +
-      "Please review it in the SACCO administrator system.";
+const whatsappURL=
+"https://wa.me/256754686876?text="+
+encodeURIComponent(whatsappMessage);
 
-    const whatsappURL =
-      "https://wa.me/256754686876?text=" +
-      encodeURIComponent(whatsappMessage);
+form.reset();
 
-    messageBox.textContent =
-      "Application submitted successfully! Your application is awaiting SACCO administrator approval.";
+window.open(whatsappURL,"_blank");
 
-    messageBox.className = "success";
+}catch(error){
 
-    membershipForm.reset();
+console.error(error);
 
-    if (whatsappWindow) {
-      whatsappWindow.location.href = whatsappURL;
-    } else {
-      window.location.href = whatsappURL;
-    }
+message.textContent=
+"Application failed: "+error.message;
 
-  } catch (error) {
+message.className="error";
 
-    if (whatsappWindow) {
-      whatsappWindow.close();
-    }
+}finally{
 
-    console.error("Membership application error:", error);
+button.disabled=false;
+button.textContent="Submit Membership Application";
 
-    messageBox.textContent =
-      "Application could not be submitted: " +
-      (error.message || "Please try again.");
-
-    messageBox.className = "error";
-
-  } finally {
-
-    submitButton.disabled = false;
-
-    submitButton.textContent =
-      "Submit Membership Application via WhatsApp";
-
-  }
+}
 
 });
 </script>
