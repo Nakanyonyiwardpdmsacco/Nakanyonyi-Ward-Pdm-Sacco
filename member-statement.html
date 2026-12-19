@@ -1,1 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Account Statement | Nakanyonyi Ward PDM SACCO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183522}
+header{background:#075b24;color:white;padding:22px;text-align:center}
+main{max-width:1050px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 3px 12px #0001}
+select,button{padding:12px;border-radius:7px;border:1px solid #bbb;margin:5px;max-width:100%}
+button{background:#087b35;color:white;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e6f3e9}
+.table-wrap{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.amount{font-size:21px;font-weight:bold;color:#087b35}
+.muted{color:#667;font-size:13px}
+#message{padding:12px;background:#fff3cd;border-radius:8px;margin-bottom:15px}
+@media print{button,select{display:none}body{background:white}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>Member Account Statement</h3>
+</header>
+<main>
+<div id="message">Checking administrator access...</div>
 
+<div class="card">
+<h3>Select Member</h3>
+<select id="memberSelect" style="width:100%">
+<option value="">Loading members...</option>
+</select>
+<button onclick="loadStatement()">View Statement</button>
+<button onclick="window.print()">Print Statement</button>
+</div>
+
+<div id="statement" style="display:none">
+<div class="card">
+<h3>Member Information</h3>
+<p><b>Name:</b> <span id="memberName"></span></p>
+<p><b>Membership Number:</b> <span id="membershipNo"></span></p>
+<p><b>Phone:</b> <span id="memberPhone"></span></p>
+<p><b>Village:</b> <span id="memberVillage"></span></p>
+</div>
+
+<div class="grid">
+<div class="card"><h3>Net Savings</h3><div class="amount" id="savings">UGX 0</div></div>
+<div class="card"><h3>Loans Disbursed</h3><div class="amount" id="disbursed">UGX 0</div></div>
+<div class="card"><h3>Loan Repayments</h3><div class="amount" id="repaid">UGX 0</div></div>
+<div class="card"><h3>Outstanding Principal</h3><div class="amount" id="outstanding">UGX 0</div></div>
+</div>
+
+<div class="card">
+<h3>Savings Transactions</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Reference</th><th>Description</th></tr></thead>
+<tbody id="savingsRows"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h3>Loan Applications</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Requested</th><th>Approved</th><th>Status</th></tr></thead>
+<tbody id="loanRows"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h3>Loan Disbursements</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Amount</th><th>Reference</th><th>Description</th></tr></thead>
+<tbody id="disbursementRows"></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h3>Loan Repayments</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Date</th><th>Amount</th><th>Reference</th><th>Description</th></tr></thead>
+<tbody id="repaymentRows"></tbody>
+</table></div>
+</div>
+</div>
+
+<div style="text-align:center;margin:20px">
+<button onclick="location.href='admin-dashboard.html'">Back to Dashboard</button>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://vmlsytfzcirpdjoggcwd.supabase.co";
+const SUPABASE_KEY="sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+const saccoDB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const money=n=>"UGX "+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=s=>s?esc(s):"-";
+
+async function start(){
+ const msg=document.getElementById("message");
+ try{
+  const {data,error}=await saccoDB.auth.getSession();
+  if(error)throw error;
+  if(!data.session){location.href="login.html";return;}
+
+  const {data:admin,error:ae}=await saccoDB.from("sacco_admins")
+   .select("user_id").eq("user_id",data.session.user.id).maybeSingle();
+  if(ae)throw ae;
+  if(!admin){msg.textContent="You are not authorised as a SACCO administrator.";return;}
+
+  const {data:members,error:me}=await saccoDB.from("sacco_members")
+   .select("id,membership_number,full_name,phone,village,status")
+   .order("full_name");
+  if(me)throw me;
+
+  const sel=document.getElementById("memberSelect");
+  sel.innerHTML='<option value="">Choose a member</option>';
+  (members||[]).forEach(m=>{
+   const o=document.createElement("option");
+   o.value=m.id;o.textContent=m.full_name+" ("+m.membership_number+")";
+   sel.appendChild(o);
+  });
+  msg.textContent="Administrator verified. Select a member to view their statement.";
+ }catch(e){console.error(e);msg.textContent="Error: "+e.message;}
+}
+
+async function rows(table,columns,filters){
+ let q=saccoDB.from(table).select(columns);
+ filters.forEach(f=>q=q.eq(f[0],f[1]));
+ const {data,error}=await q;
+ if(error)throw error;
+ return data||[];
+}
+
+function fill(id,data,columns,formatter){
+ document.getElementById(id).innerHTML=data.length?
+ data.map(r=>"<tr>"+columns.map(c=>"<td>"+formatter(r,c)+"</td>").join("")+"</tr>").join("")
+ :'<tr><td colspan="5">No records found.</td></tr>';
+}
+
+async function loadStatement(){
+ const id=document.getElementById("memberSelect").value;
+ const msg=document.getElementById("message");
+ if(!id){msg.textContent="Please select a member.";return;}
+ msg.textContent="Loading member statement...";
+ try{
+  const {data:m,error:me}=await saccoDB.from("sacco_members")
+   .select("*").eq("id",id).single();
+  if(me)throw me;
+
+  const savings=await rows("sacco_savings","*",[["member_id",id]]);
+  const loans=await rows("sacco_loans","*",[["member_id",id]]);
+  const loanIds=loans.map(l=>l.id);
+
+  let disbursements=[],repayments=[];
+  if(loanIds.length){
+   const d=await saccoDB.from("sacco_loan_disbursements").select("*").in("loan_id",loanIds);
+   if(d.error)throw d.error;
+   disbursements=d.data||[];
+   const r=await saccoDB.from("sacco_loan_repayments").select("*").in("loan_id",loanIds);
+   if(r.error)throw r.error;
+   repayments=r.data||[];
+  }
+
+  const sum=(arr,key)=>arr.reduce((s,r)=>s+Number(r[key]||0),0);
+  const deposits=sum(savings.filter(x=>x.transaction_type==="Deposit"),"amount");
+  const withdrawals=sum(savings.filter(x=>x.transaction_type==="Withdrawal"),"amount");
+  const paid=sum(repayments,"amount");
+  const lent=sum(disbursements,"amount");
+
+  document.getElementById("memberName").textContent=m.full_name||"";
+  document.getElementById("membershipNo").textContent=m.membership_number||"";
+  document.getElementById("memberPhone").textContent=m.phone||"";
+  document.getElementById("memberVillage").textContent=m.village||"";
+  document.getElementById("savings").textContent=money(deposits-withdrawals);
+  document.getElementById("disbursed").textContent=money(lent);
+  document.getElementById("repaid").textContent=money(paid);
+  document.getElementById("outstanding").textContent=money(lent-paid);
+
+  savings.sort((a,b)=>String(a.transaction_date).localeCompare(String(b.transaction_date)));
+  loans.sort((a,b)=>String(a.application_date).localeCompare(String(b.application_date)));
+  disbursements.sort((a,b)=>String(a.disbursement_date).localeCompare(String(b.disbursement_date)));
+  repayments.sort((a,b)=>String(a.payment_date).localeCompare(String(b.payment_date)));
+
+  fill("savingsRows",savings,["transaction_date","transaction_type","amount","reference_number","description"],
+   (r,c)=>c==="amount"?money(r[c]):c==="transaction_date"?date(r[c]):esc(r[c]||"-"));
+  fill("loanRows",loans,["application_date","requested_amount","approved_amount","status"],
+   (r,c)=>c==="requested_amount"||c==="approved_amount"?money(r[c]):c==="application_date"?date(r[c]):esc(r[c]||"-"));
+  fill("disbursementRows",disbursements,["disbursement_date","amount","reference_number","description"],
+   (r,c)=>c==="amount"?money(r[c]):c==="disbursement_date"?date(r[c]):esc(r[c]||"-"));
+  fill("repaymentRows",repayments,["payment_date","amount","reference_number","description"],
+   (r,c)=>c==="amount"?money(r[c]):c==="payment_date"?date(r[c]):esc(r[c]||"-"));
+
+  document.getElementById("statement").style.display="block";
+  msg.textContent="Member statement loaded successfully.";
+ }catch(e){console.error(e);msg.textContent="Could not load statement: "+e.message;}
+}
+start();
+</script>
+</body>
+</html>
