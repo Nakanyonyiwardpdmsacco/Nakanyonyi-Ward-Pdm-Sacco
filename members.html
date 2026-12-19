@@ -1,1 +1,225 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SACCO Member Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f6f3;color:#26352b}
+header{background:#08752d;color:white;padding:20px}
+header h2{margin:0;font-size:20px}
+.container{max-width:950px;margin:22px auto;padding:0 15px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:20px;box-shadow:0 3px 12px #0001}
+h2,h3{color:#08752d}
+label{display:block;font-weight:bold;font-size:13px;margin:13px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:8px;font-size:15px}
+button{background:#08752d;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin-top:15px;cursor:pointer}
+.back{background:white;color:#08752d;margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#message{margin-top:12px;font-size:14px}
+.member{border:1px solid #e1e8e2;border-radius:9px;padding:13px;margin-top:12px}
+.member strong{color:#08752d}
+.member p{margin:6px 0;font-size:14px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<button class="back" onclick="location.href='admin-dashboard.html'">
+← Dashboard
+</button>
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<p>Member Management</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+<h2>Register New Member</h2>
+
+<form id="memberForm">
+
+<label>Full Name *</label>
+<input id="full_name" required placeholder="Enter member's full name">
+
+<div class="grid">
+<div>
+<label>Membership Number</label>
+<input id="membership_number" placeholder="e.g. NWP001">
+</div>
+<div>
+<label>Phone Number *</label>
+<input id="phone" required placeholder="Enter phone number">
+</div>
+</div>
+
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter email address">
+
+<label>Village</label>
+<input id="village" placeholder="Enter village">
+
+<label>Membership Status</label>
+<select id="status">
+<option value="Active">Active</option>
+<option value="Inactive">Inactive</option>
+<option value="Suspended">Suspended</option>
+</select>
+
+<button type="submit" id="saveButton">REGISTER MEMBER</button>
+<div id="message" role="status"></div>
+
+</form>
+</section>
+
+<section class="panel">
+<h2>Registered SACCO Members</h2>
+<input id="search" placeholder="Search by name, number or phone">
+<div id="memberList">Loading members...</div>
+</section>
+
+</main>
+
+<script>
+const saccoDB = window.supabase.createClient(
+"https://vmlsytfzcirpdjoggcwd.supabase.co",
+"sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+let members = [];
+
+async function checkAdmin(){
+const {data,error} = await saccoDB.auth.getSession();
+
+if(error || !data.session){
+location.replace("login.html");
+return false;
+}
+
+const {data:admin,error:adminError} = await saccoDB
+.from("sacco_admins")
+.select("user_id")
+.eq("user_id",data.session.user.id)
+.maybeSingle();
+
+if(adminError || !admin){
+await saccoDB.auth.signOut();
+location.replace("login.html");
+return false;
+}
+return true;
+}
+
+function message(text,error=false){
+const box=document.getElementById("message");
+box.textContent=text;
+box.style.color=error?"#b42318":"#08752d";
+}
+
+async function loadMembers(){
+const {data,error}=await saccoDB
+.from("sacco_members")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+document.getElementById("memberList").textContent=
+"Unable to load members: "+error.message;
+return;
+}
+
+members=data || [];
+displayMembers(members);
+}
+
+function displayMembers(list){
+const box=document.getElementById("memberList");
+box.innerHTML="";
+
+if(!list.length){
+box.textContent="No members have been registered yet.";
+return;
+}
+
+list.forEach(member=>{
+const card=document.createElement("div");
+card.className="member";
+
+const name=document.createElement("strong");
+name.textContent=member.full_name;
+
+const details=document.createElement("p");
+details.textContent=
+"Membership No: "+(member.membership_number || "Not provided")+
+" | Phone: "+member.phone+
+" | Village: "+(member.village || "Not provided");
+
+const status=document.createElement("p");
+status.textContent="Status: "+member.status;
+
+card.append(name,details,status);
+box.appendChild(card);
+});
+}
+
+document.getElementById("memberForm").addEventListener(
+"submit",async function(event){
+event.preventDefault();
+
+const button=document.getElementById("saveButton");
+button.disabled=true;
+message("Registering member...");
+
+const record={
+full_name:document.getElementById("full_name").value.trim(),
+membership_number:document.getElementById("membership_number").value.trim() || null,
+phone:document.getElementById("phone").value.trim(),
+email:document.getElementById("email").value.trim() || null,
+village:document.getElementById("village").value.trim() || null,
+status:document.getElementById("status").value
+};
+
+try{
+const {error}=await saccoDB.from("sacco_members").insert([record]);
+
+if(error){
+message(error.message,true);
+return;
+}
+
+message("Member registered successfully.");
+this.reset();
+await loadMembers();
+
+}catch(error){
+message("Something went wrong. Please try again.",true);
+}finally{
+button.disabled=false;
+}
+});
+
+document.getElementById("search").addEventListener("input",function(){
+const term=this.value.toLowerCase();
+
+displayMembers(members.filter(member=>
+(member.full_name || "").toLowerCase().includes(term) ||
+(member.membership_number || "").toLowerCase().includes(term) ||
+(member.phone || "").toLowerCase().includes(term)
+));
+});
+
+(async()=>{
+const allowed=await checkAdmin();
+if(allowed) await loadMembers();
+})();
+</script>
+
+</body>
+</html>
+
