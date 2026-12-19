@@ -1,1 +1,260 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakanyonyi SACCO Reports</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f2;font-family:Arial,sans-serif;color:#183522}
+header{background:#075b24;color:white;text-align:center;padding:22px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 8px #0001}
+h2{color:#08752d}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#e5f5e9;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:20px;margin-top:8px;overflow-wrap:anywhere}
+button{background:#08752d;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
+button:hover{background:#04551e}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e5f5e9}
+.small{color:#666;font-size:13px}
+@media print{
+ body{background:white}
+ button{display:none}
+ .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NAKANYONYI WARD PDM SACCO</h1>
+<h2 style="color:white">ADMINISTRATIVE REPORTS</h2>
+<p>Management and Financial Overview</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Report Controls</h2>
+<p>Select a report date range. The figures below will be filtered using transaction dates.</p>
+<label>From date</label>
+<input type="date" id="fromDate">
+<label>To date</label>
+<input type="date" id="toDate">
+<br>
+<button onclick="loadReports()">Generate Report</button>
+<button onclick="window.print()">Print Report</button>
+<button onclick="window.location.href='admin-dashboard.html'">Back to Dashboard</button>
+<p id="reportMessage" class="small">Loading reports...</p>
+</div>
+
+<div class="card">
+<h2>Membership Report</h2>
+<div class="stats">
+<div class="stat">Total Members<strong id="totalMembers">0</strong></div>
+<div class="stat">Active Members<strong id="activeMembers">0</strong></div>
+<div class="stat">Inactive / Suspended<strong id="inactiveMembers">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Savings Report</h2>
+<div class="stats">
+<div class="stat">Deposits<strong id="deposits">UGX 0</strong></div>
+<div class="stat">Withdrawals<strong id="withdrawals">UGX 0</strong></div>
+<div class="stat">Net Savings<strong id="netSavings">UGX 0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Loan Report</h2>
+<div class="stats">
+<div class="stat">Applications<strong id="loanApplications">0</strong></div>
+<div class="stat">Approved<strong id="approvedLoans">0</strong></div>
+<div class="stat">Rejected<strong id="rejectedLoans">0</strong></div>
+<div class="stat">Disbursed<strong id="disbursedLoans">UGX 0</strong></div>
+<div class="stat">Repayments<strong id="loanRepayments">UGX 0</strong></div>
+<div class="stat">Outstanding Principal<strong id="outstandingLoans">UGX 0</strong></div>
+</div>
+<p class="small">Outstanding principal is calculated as total disbursements less total repayments. It does not include accrued interest.</p>
+</div>
+
+<div class="card">
+<h2>Member Register</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Membership No.</th><th>Member Name</th><th>Phone</th><th>Village</th><th>Status</th></tr></thead>
+<tbody id="memberRows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Loan Application Register</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Member</th><th>Requested Amount</th><th>Approved Amount</th><th>Purpose</th><th>Status</th></tr></thead>
+<tbody id="loanRows"></tbody>
+</table>
+</div>
+</div>
+
+</main>
+
+<script>
+const SUPABASE_URL="https://vmlsytfzcirpdjoggcwd.supabase.co";
+const SUPABASE_KEY="sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+const saccoDB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let allMembers=[],allSavings=[],allLoans=[],allDisbursements=[],allRepayments=[];
+
+function money(n){
+ return "UGX "+Number(n||0).toLocaleString("en-UG");
+}
+
+function dateInside(value,from,to){
+ const date=String(value||"").slice(0,10);
+ if(!date)return false;
+ return (!from||date>=from)&&(!to||date<=to);
+}
+
+function memberName(id){
+ const member=allMembers.find(m=>m.id===id);
+ return member?member.full_name:"Unknown member";
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await saccoDB.auth.getSession();
+ if(error||!session){
+  alert("Please log in as an administrator.");
+  location.href="login.html";
+  return false;
+ }
+ const {data,error:adminError}=await saccoDB
+ .from("sacco_admins").select("user_id")
+ .eq("user_id",session.user.id).maybeSingle();
+
+ if(adminError||!data){
+  alert("You are not authorised as an administrator.");
+  location.href="login.html";
+  return false;
+ }
+ return true;
+}
+
+async function fetchAll(){
+ const results=await Promise.all([
+  saccoDB.from("sacco_members").select("*"),
+  saccoDB.from("sacco_savings").select("*"),
+  saccoDB.from("sacco_loans").select("*"),
+  saccoDB.from("sacco_loan_disbursements").select("*"),
+  saccoDB.from("sacco_loan_repayments").select("*")
+ ]);
+
+ for(const result of results){
+  if(result.error)throw result.error;
+ }
+
+ allMembers=results[0].data||[];
+ allSavings=results[1].data||[];
+ allLoans=results[2].data||[];
+ allDisbursements=results[3].data||[];
+ allRepayments=results[4].data||[];
+}
+
+function renderReports(){
+ const from=document.getElementById("fromDate").value;
+ const to=document.getElementById("toDate").value;
+
+ if(from&&to&&from>to){
+  alert("The start date cannot be later than the end date.");
+  return;
+ }
+
+ const savings=allSavings.filter(x=>dateInside(x.transaction_date,from,to));
+ const deposits=savings.filter(x=>x.transaction_type==="Deposit")
+  .reduce((s,x)=>s+Number(x.amount),0);
+ const withdrawals=savings.filter(x=>x.transaction_type==="Withdrawal")
+  .reduce((s,x)=>s+Number(x.amount),0);
+
+ document.getElementById("totalMembers").textContent=allMembers.length;
+ document.getElementById("activeMembers").textContent=allMembers.filter(x=>x.status==="Active").length;
+ document.getElementById("inactiveMembers").textContent=allMembers.filter(x=>x.status!=="Active").length;
+
+ document.getElementById("deposits").textContent=money(deposits);
+ document.getElementById("withdrawals").textContent=money(withdrawals);
+ document.getElementById("netSavings").textContent=money(deposits-withdrawals);
+
+ const loans=allLoans.filter(x=>dateInside(x.application_date,from,to));
+ const disbursements=allDisbursements.filter(x=>dateInside(x.disbursement_date,from,to));
+ const repayments=allRepayments.filter(x=>dateInside(x.payment_date,from,to));
+
+ document.getElementById("loanApplications").textContent=loans.length;
+ document.getElementById("approvedLoans").textContent=loans.filter(x=>["Approved","Disbursed","Completed"].includes(x.status)).length;
+ document.getElementById("rejectedLoans").textContent=loans.filter(x=>x.status==="Rejected").length;
+
+ const totalDisbursed=disbursements.reduce((s,x)=>s+Number(x.amount),0);
+ const totalRepaid=repayments.reduce((s,x)=>s+Number(x.amount),0);
+
+ document.getElementById("disbursedLoans").textContent=money(totalDisbursed);
+ document.getElementById("loanRepayments").textContent=money(totalRepaid);
+ document.getElementById("outstandingLoans").textContent=money(totalDisbursed-totalRepaid);
+
+ const memberRows=document.getElementById("memberRows");
+ memberRows.innerHTML="";
+ allMembers.forEach(m=>{
+  const tr=document.createElement("tr");
+  [m.membership_number||"",m.full_name,m.phone,m.village||"",m.status].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v||"-";
+   tr.appendChild(td);
+  });
+  memberRows.appendChild(tr);
+ });
+
+ const loanRows=document.getElementById("loanRows");
+ loanRows.innerHTML="";
+ loans.forEach(l=>{
+  const tr=document.createElement("tr");
+  [memberName(l.member_id),money(l.requested_amount),money(l.approved_amount),l.loan_purpose,l.status].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v||"-";
+   tr.appendChild(td);
+  });
+  loanRows.appendChild(tr);
+ });
+
+ document.getElementById("reportMessage").textContent=
+  "Reports generated successfully. Financial figures are filtered by transaction date; membership totals show all current members.";
+}
+
+async function loadReports(){
+ try{
+  document.getElementById("reportMessage").textContent="Generating reports...";
+  await fetchAll();
+  renderReports();
+ }catch(error){
+  document.getElementById("reportMessage").textContent="Error: "+error.message;
+ }
+}
+
+async function start(){
+ try{
+  if(!(await checkAdmin()))return;
+  await loadReports();
+ }catch(error){
+  document.getElementById("reportMessage").textContent="Error: "+error.message;
+ }
+}
+
+start();
+</script>
+</body>
+</html>
+
