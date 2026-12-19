@@ -192,41 +192,62 @@ function editMember(member){
 }
 
 
+
 document.getElementById("memberForm").addEventListener(
-"submit",async function(event){
-event.preventDefault();
+"submit", async function(event) {
+  event.preventDefault();
 
-const button=document.getElementById("saveButton");
-button.disabled=true;
-message("Registering member...");
+  const button = document.getElementById("saveButton");
+  button.disabled = true;
 
-const record={
-full_name:document.getElementById("full_name").value.trim(),
-membership_number:document.getElementById("membership_number").value.trim() || null,
-phone:document.getElementById("phone").value.trim(),
-email:document.getElementById("email").value.trim() || null,
-village:document.getElementById("village").value.trim() || null,
-status:document.getElementById("status").value
-};
+  message(editingMemberId ? "Updating member..." : "Registering member...");
 
-try{
-const {error}=await saccoDB.from("sacco_members").insert([record]);
+  const record = {
+    full_name: document.getElementById("full_name").value.trim(),
+    membership_number: document.getElementById("membership_number").value.trim() || null,
+    phone: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim() || null,
+    village: document.getElementById("village").value.trim() || null,
+    status: document.getElementById("status").value
+  };
 
-if(error){
-message(error.message,true);
-return;
-}
+  try {
+    let result;
 
-message("Member registered successfully.");
-this.reset();
-await loadMembers();
+    if (editingMemberId) {
+      result = await saccoDB
+        .from("sacco_members")
+        .update(record)
+        .eq("id", editingMemberId);
+    } else {
+      result = await saccoDB
+        .from("sacco_members")
+        .insert([record]);
+    }
 
-}catch(error){
-message("Something went wrong. Please try again.",true);
-}finally{
-button.disabled=false;
-}
+    if (result.error) {
+      message(result.error.message, true);
+      return;
+    }
+
+    message(editingMemberId ?
+      "Member updated successfully." :
+      "Member registered successfully."
+    );
+
+    editingMemberId = null;
+    this.reset();
+    button.textContent = "REGISTER MEMBER";
+
+    await loadMembers();
+
+  } catch (error) {
+    message("Something went wrong. Please try again.", true);
+  } finally {
+    button.disabled = false;
+  }
 });
+
 
 document.getElementById("search").addEventListener("input",function(){
 const term=this.value.toLowerCase();
