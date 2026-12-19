@@ -125,7 +125,7 @@
 
 <script>
 const SUPABASE_URL =
-  "https://golqoyekvgjhoetztslp.supabase.co";
+"https://vmlsytfzcirpdjoggcwd.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_4Lx-5W0_Z-G8zlBGrg-Evg_ONl7aHhu";
