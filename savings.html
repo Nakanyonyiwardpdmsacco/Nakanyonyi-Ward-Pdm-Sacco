@@ -1,1 +1,625 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAKANYONYI WARD PDM SACCO | Savings Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f6f3;
+  color:#26352b;
+}
+header{
+  background:#08752d;
+  color:white;
+  padding:20px;
+}
+header h2{margin:8px 0}
+.container{
+  max-width:1100px;
+  margin:22px auto;
+  padding:0 15px;
+}
+.panel{
+  background:white;
+  padding:20px;
+  border-radius:13px;
+  margin-bottom:20px;
+  box-shadow:0 3px 12px #0001;
+}
+h2,h3{color:#08752d}
+header h2{color:white}
+button{
+  background:#08752d;
+  color:white;
+  border:0;
+  padding:12px 16px;
+  border-radius:8px;
+  font-weight:bold;
+  margin-top:12px;
+  cursor:pointer;
+}
+button:disabled{opacity:.6}
+.back{background:white;color:#08752d;margin:0}
+label{
+  display:block;
+  font-weight:bold;
+  font-size:13px;
+  margin:13px 0 6px;
+}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd5ce;
+  border-radius:8px;
+  font-size:15px;
+}
+textarea{min-height:75px}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.stat{
+  background:#e9f5ec;
+  padding:16px;
+  border-radius:10px;
+}
+.stat p{margin:5px 0;color:#526357}
+.stat strong{font-size:20px;color:#08752d}
+#message{margin-top:12px;font-size:14px}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+th,td{
+  padding:11px;
+  border-bottom:1px solid #e1e8e2;
+  text-align:left;
+  font-size:13px;
+}
+th{background:#e9f5ec;color:#08752d}
+.deposit{color:#08752d;font-weight:bold}
+.withdrawal{color:#b42318;font-weight:bold}
+.balance{font-weight:bold;color:#08752d}
+@media(max-width:600px){
+  .grid,.stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="location.href='admin-dashboard.html'">
+    ← Dashboard
+  </button>
+  <h2>NAKANYONYI WARD PDM SACCO</h2>
+  <p>Savings Management System</p>
+</header>
+
+<main class="container">
+
+  <section class="panel">
+    <h2>Savings Overview</h2>
+
+    <div class="stats">
+      <div class="stat">
+        <p>Total Deposits</p>
+        <strong id="totalDeposits">UGX 0</strong>
+      </div>
+
+      <div class="stat">
+        <p>Total Withdrawals</p>
+        <strong id="totalWithdrawals">UGX 0</strong>
+      </div>
+
+      <div class="stat">
+        <p>Total Savings Balance</p>
+        <strong id="totalBalance">UGX 0</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Record Savings Transaction</h2>
+
+    <form id="savingsForm">
+
+      <label>Select Member *</label>
+      <select id="member_id" required>
+        <option value="">Loading members...</option>
+      </select>
+
+      <div class="grid">
+        <div>
+          <label>Transaction Type *</label>
+          <select id="transaction_type" required>
+            <option value="Deposit">Savings Deposit</option>
+            <option value="Withdrawal">Savings Withdrawal</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Amount (UGX) *</label>
+          <input
+            type="number"
+            id="amount"
+            min="1"
+            step="0.01"
+            required
+            placeholder="Enter amount"
+          >
+        </div>
+      </div>
+
+      <label>Transaction Date *</label>
+      <input type="date" id="transaction_date" required>
+
+      <label>Reference Number</label>
+      <input
+        id="reference_number"
+        placeholder="Optional receipt/reference number"
+      >
+
+      <label>Description</label>
+      <textarea
+        id="description"
+        placeholder="Enter transaction details"
+      ></textarea>
+
+      <button type="submit" id="saveButton">
+        RECORD TRANSACTION
+      </button>
+
+      <div id="message" role="status"></div>
+
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Individual Member Savings</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member Name</th>
+            <th>Membership No.</th>
+            <th>Total Deposits</th>
+            <th>Total Withdrawals</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="balanceList">
+          <tr><td colspan="5">Loading balances...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Savings Transaction History</h2>
+
+    <input
+      type="search"
+      id="search"
+      placeholder="Search member name or membership number"
+    >
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Member</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Reference</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody id="transactionList">
+          <tr><td colspan="6">Loading transactions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const saccoDB = window.supabase.createClient(
+  "https://vmlsytfzcirpdjoggcwd.supabase.co",
+  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+let members = [];
+let transactions = [];
+
+
+// LOCAL DATE
+function localDate() {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 10);
+}
+
+document.getElementById("transaction_date").value = localDate();
+
+
+// CURRENCY FORMAT
+function money(value) {
+  return "UGX " + Number(value || 0).toLocaleString("en-UG", {
+    maximumFractionDigits: 2
+  });
+}
+
+
+// ADMINISTRATOR CHECK
+async function checkAdmin() {
+  const { data, error } = await saccoDB.auth.getSession();
+
+  if (error || !data.session) {
+    location.replace("login.html");
+    return false;
+  }
+
+  const { data: admin, error: adminError } = await saccoDB
+    .from("sacco_admins")
+    .select("user_id")
+    .eq("user_id", data.session.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    await saccoDB.auth.signOut();
+    location.replace("login.html");
+    return false;
+  }
+
+  return true;
+}
+
+
+// SHOW MESSAGE
+function showMessage(text, error = false) {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.style.color = error ? "#b42318" : "#08752d";
+}
+
+
+// LOAD MEMBERS
+async function loadMembers() {
+  const { data, error } = await saccoDB
+    .from("sacco_members")
+    .select("id, full_name, membership_number, status")
+    .order("full_name");
+
+  if (error) {
+    document.getElementById("member_id").innerHTML =
+      '<option value="">Unable to load members</option>';
+    showMessage(error.message, true);
+    return false;
+  }
+
+  members = data || [];
+
+  const select = document.getElementById("member_id");
+  select.innerHTML = '<option value="">Choose a member</option>';
+
+  members.forEach(member => {
+    const option = document.createElement("option");
+    option.value = member.id;
+    option.textContent =
+      member.full_name + " (" +
+      (member.membership_number || "No membership number") +
+      ") - " + member.status;
+
+    select.appendChild(option);
+  });
+
+  return true;
+}
+
+
+// LOAD TRANSACTIONS
+async function loadTransactions() {
+  const { data, error } = await saccoDB
+    .from("sacco_savings")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    document.getElementById("transactionList").innerHTML =
+      '<tr><td colspan="6">Unable to load transactions: ' +
+      escapeHTML(error.message) + '</td></tr>';
+    return false;
+  }
+
+  transactions = data || [];
+
+  displayBalances();
+  displayTransactions(transactions);
+
+  return true;
+}
+
+
+// SAFE TEXT DISPLAY
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+
+// CALCULATE MEMBER BALANCES
+function getMemberTotals(memberId) {
+  let deposits = 0;
+  let withdrawals = 0;
+
+  transactions.forEach(transaction => {
+    if (transaction.member_id === memberId) {
+      if (transaction.transaction_type === "Deposit") {
+        deposits += Number(transaction.amount);
+      } else if (transaction.transaction_type === "Withdrawal") {
+        withdrawals += Number(transaction.amount);
+      }
+    }
+  });
+
+  return {
+    deposits,
+    withdrawals,
+    balance: deposits - withdrawals
+  };
+}
+
+
+// DISPLAY BALANCES
+function displayBalances() {
+  const box = document.getElementById("balanceList");
+
+  let totalDeposits = 0;
+  let totalWithdrawals = 0;
+
+  box.innerHTML = "";
+
+  if (!members.length) {
+    box.innerHTML =
+      '<tr><td colspan="5">No members registered.</td></tr>';
+  }
+
+  members.forEach(member => {
+    const totals = getMemberTotals(member.id);
+
+    totalDeposits += totals.deposits;
+    totalWithdrawals += totals.withdrawals;
+
+    const row = document.createElement("tr");
+
+    [
+      member.full_name,
+      member.membership_number || "Not provided",
+      money(totals.deposits),
+      money(totals.withdrawals),
+      money(totals.balance)
+    ].forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index === 4) {
+        cell.className = "balance";
+      }
+
+      row.appendChild(cell);
+    });
+
+    box.appendChild(row);
+  });
+
+  document.getElementById("totalDeposits").textContent =
+    money(totalDeposits);
+
+  document.getElementById("totalWithdrawals").textContent =
+    money(totalWithdrawals);
+
+  document.getElementById("totalBalance").textContent =
+    money(totalDeposits - totalWithdrawals);
+}
+
+
+// DISPLAY TRANSACTION HISTORY
+function displayTransactions(list) {
+  const box = document.getElementById("transactionList");
+  box.innerHTML = "";
+
+  if (!list.length) {
+    box.innerHTML =
+      '<tr><td colspan="6">No savings transactions found.</td></tr>';
+    return;
+  }
+
+  list.forEach(transaction => {
+    const member = members.find(
+      item => item.id === transaction.member_id
+    );
+
+    const row = document.createElement("tr");
+
+    const values = [
+      transaction.transaction_date,
+      member ? member.full_name : "Unknown member",
+      transaction.transaction_type,
+      money(transaction.amount),
+      transaction.reference_number || "—",
+      transaction.description || "—"
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index === 2) {
+        cell.className =
+          transaction.transaction_type === "Deposit"
+            ? "deposit"
+            : "withdrawal";
+      }
+
+      row.appendChild(cell);
+    });
+
+    box.appendChild(row);
+  });
+}
+
+
+// RECORD DEPOSIT OR WITHDRAWAL
+document.getElementById("savingsForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+
+    try {
+      const memberId = document.getElementById("member_id").value;
+      const type = document.getElementById("transaction_type").value;
+      const amount = Number(document.getElementById("amount").value);
+
+      const member = members.find(item => item.id === memberId);
+
+      if (!member) {
+        showMessage("Please select a valid member.", true);
+        return;
+      }
+
+      if (member.status !== "Active") {
+        showMessage(
+          "Only active members can make savings transactions.",
+          true
+        );
+        return;
+      }
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showMessage("Please enter a valid amount.", true);
+        return;
+      }
+
+      const totals = getMemberTotals(memberId);
+
+      if (type === "Withdrawal" && amount > totals.balance) {
+        showMessage(
+          "Insufficient savings balance. Available balance: " +
+          money(totals.balance),
+          true
+        );
+        return;
+      }
+
+      const record = {
+        member_id: memberId,
+        transaction_type: type,
+        amount: amount,
+        transaction_date:
+          document.getElementById("transaction_date").value,
+        reference_number:
+          document.getElementById("reference_number").value.trim() || null,
+        description:
+          document.getElementById("description").value.trim() || null
+      };
+
+      if (!record.transaction_date) {
+        showMessage("Please select a transaction date.", true);
+        return;
+      }
+
+      showMessage("Saving transaction...");
+
+      const { error } = await saccoDB
+        .from("sacco_savings")
+        .insert([record]);
+
+      if (error) {
+        showMessage("Unable to record transaction: " + error.message, true);
+        return;
+      }
+
+      showMessage("Savings transaction recorded successfully.");
+
+      this.reset();
+      document.getElementById("transaction_date").value = localDate();
+
+      await loadTransactions();
+
+    } catch (error) {
+      showMessage("Something went wrong: " + error.message, true);
+
+    } finally {
+      button.disabled = false;
+    }
+  }
+);
+
+
+// SEARCH TRANSACTIONS
+document.getElementById("search").addEventListener(
+  "input",
+  function() {
+    const term = this.value.toLowerCase();
+
+    const filtered = transactions.filter(transaction => {
+      const member = members.find(
+        item => item.id === transaction.member_id
+      );
+
+      return (
+        (member?.full_name || "").toLowerCase().includes(term) ||
+        (member?.membership_number || "").toLowerCase().includes(term) ||
+        (transaction.reference_number || "").toLowerCase().includes(term)
+      );
+    });
+
+    displayTransactions(filtered);
+  }
+);
+
+
+// START PAGE
+(async function() {
+  const allowed = await checkAdmin();
+
+  if (!allowed) return;
+
+  const membersLoaded = await loadMembers();
+
+  if (membersLoaded) {
+    await loadTransactions();
+  }
+})();
+</script>
+
+</body>
+</html>
+
