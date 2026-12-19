@@ -138,35 +138,59 @@ members=data || [];
 displayMembers(members);
 }
 
+
 function displayMembers(list){
-const box=document.getElementById("memberList");
-box.innerHTML="";
+  const box = document.getElementById("memberList");
+  box.innerHTML = "";
 
-if(!list.length){
-box.textContent="No members have been registered yet.";
-return;
+  if(!list.length){
+    box.textContent = "No members have been registered yet.";
+    return;
+  }
+
+  list.forEach(member => {
+    const card = document.createElement("div");
+    card.className = "member";
+
+    const name = document.createElement("strong");
+    name.textContent = member.full_name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Membership No: " + (member.membership_number || "Not provided") +
+      " | Phone: " + member.phone +
+      " | Village: " + (member.village || "Not provided");
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + member.status;
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "EDIT MEMBER";
+    editButton.onclick = () => editMember(member);
+
+    card.append(name, details, status, editButton);
+    box.appendChild(card);
+  });
 }
 
-list.forEach(member=>{
-const card=document.createElement("div");
-card.className="member";
+function editMember(member){
+  editingMemberId = member.id;
 
-const name=document.createElement("strong");
-name.textContent=member.full_name;
+  document.getElementById("full_name").value = member.full_name || "";
+  document.getElementById("membership_number").value = member.membership_number || "";
+  document.getElementById("phone").value = member.phone || "";
+  document.getElementById("email").value = member.email || "";
+  document.getElementById("village").value = member.village || "";
+  document.getElementById("status").value = member.status || "Active";
 
-const details=document.createElement("p");
-details.textContent=
-"Membership No: "+(member.membership_number || "Not provided")+
-" | Phone: "+member.phone+
-" | Village: "+(member.village || "Not provided");
+  document.getElementById("saveButton").textContent = "UPDATE MEMBER";
 
-const status=document.createElement("p");
-status.textContent="Status: "+member.status;
+  document.getElementById("message").textContent =
+    "Editing " + member.full_name + ". Make your changes and tap UPDATE MEMBER.";
 
-card.append(name,details,status);
-box.appendChild(card);
-});
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
+
 
 document.getElementById("memberForm").addEventListener(
 "submit",async function(event){
