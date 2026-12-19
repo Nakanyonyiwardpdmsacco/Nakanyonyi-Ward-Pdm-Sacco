@@ -1,1 +1,368 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Membership Approvals | Nakanyonyi Ward PDM SACCO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:18px;
+  font-family:Arial,sans-serif;
+  background:#f1f5f2;
+  color:#222;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+}
+.header{
+  background:#176b36;
+  color:white;
+  padding:22px;
+  border-radius:12px;
+  text-align:center;
+}
+.panel{
+  background:white;
+  padding:18px;
+  margin-top:18px;
+  border-radius:10px;
+  box-shadow:0 2px 10px #00000012;
+}
+button{
+  padding:10px 15px;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:3px;
+}
+.refresh{background:#176b36;color:white}
+.approve{background:#198754;color:white}
+.reject{background:#c62828;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+  min-width:650px;
+}
+th,td{
+  border-bottom:1px solid #ddd;
+  padding:11px;
+  text-align:left;
+  font-size:14px;
+}
+th{background:#e8f2ea}
+.table-wrap{overflow-x:auto}
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:bold;
+}
+.pending{background:#fff0c2;color:#805600}
+.approved{background:#d7f3df;color:#176b36}
+.rejected{background:#ffe0e0;color:#a00000}
+.details{
+  background:#f5f8f5;
+  padding:12px;
+  margin-top:8px;
+  border-radius:7px;
+  line-height:1.7;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+#message{
+  padding:12px;
+  margin-top:12px;
+  border-radius:6px;
+  display:none;
+}
+.error{display:block!important;background:#ffe0e0;color:#a00000}
+.success{display:block!important;background:#d7f3df;color:#176b36}
+@media(max-width:600px){
+  body{padding:10px}
+  .header{padding:15px}
+  .panel{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>Membership Application Approval</h3>
+<p>Administrator Dashboard</p>
+</div>
+
+<div class="panel">
+  <button class="refresh" id="refreshButton">
+    Refresh Applications
+  </button>
+  <div id="message" role="status"></div>
+  <h3>Membership Applications</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Applicant</th>
+          <th>Phone</th>
+          <th>Village</th>
+          <th>Date Submitted</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="applicationsList">
+        <tr>
+          <td colspan="6">Loading applications...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+"https://vmlsytfzcirpdjoggcwd.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const list = document.getElementById("applicationsList");
+const message = document.getElementById("message");
+const refreshButton = document.getElementById("refreshButton");
+
+let currentUser = null;
+
+function showMessage(text,type){
+  message.textContent = text;
+  message.className = type;
+}
+
+function addCell(row,value){
+  const cell = document.createElement("td");
+  cell.textContent = value == null ? "" : String(value);
+  row.appendChild(cell);
+  return cell;
+}
+
+function addActionButton(parent,text,className,callback){
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.className = className;
+  button.addEventListener("click",callback);
+  parent.appendChild(button);
+  return button;
+}
+
+async function checkAdministrator(){
+
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+    document.body.innerHTML =
+      "<h2 style='text-align:center;margin-top:50px'>" +
+      "Please log in as a SACCO administrator." +
+      "<br><br><a href='login.html'>Go to Login</a></h2>";
+    return false;
+  }
+
+  currentUser = data.user;
+
+  const {data:admin,error:adminError} = await db
+    .from("sacco_admins")
+    .select("user_id")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    document.body.innerHTML =
+      "<h2 style='text-align:center;margin-top:50px'>" +
+      "Access denied. Administrator permission required." +
+      "<br><br><a href='login.html'>Go to Login</a></h2>";
+    return false;
+  }
+
+  return true;
+}
+
+async function loadApplications(){
+
+  message.className="";
+  message.textContent="";
+  list.innerHTML =
+    "<tr><td colspan='6'>Loading applications...</td></tr>";
+
+  const {data,error} = await db
+    .from("membership_applications")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML="";
+    showMessage("Could not load applications: "+error.message,"error");
+    return;
+  }
+
+  list.innerHTML="";
+
+  if(!data || data.length===0){
+    list.innerHTML =
+      "<tr><td colspan='6'>No membership applications found.</td></tr>";
+    return;
+  }
+
+  data.forEach(application=>{
+
+    const row=document.createElement("tr");
+
+    addCell(row,application.full_name);
+    addCell(row,application.phone);
+    addCell(row,application.village);
+
+    addCell(
+      row,
+      application.created_at
+        ? new Date(application.created_at).toLocaleDateString()
+        : ""
+    );
+
+    const statusCell=addCell(row,"");
+    const status=document.createElement("span");
+    status.className="status "+application.status.toLowerCase();
+    status.textContent=application.status;
+    statusCell.appendChild(status);
+
+    const actionCell=addCell(row,"");
+
+    const details=document.createElement("details");
+    const summary=document.createElement("summary");
+    summary.textContent="View Details";
+    details.appendChild(summary);
+
+    const detailBox=document.createElement("div");
+    detailBox.className="details";
+
+    const fields=[
+      ["Full Name",application.full_name],
+      ["Date of Birth",application.date_of_birth],
+      ["Gender",application.gender],
+      ["National ID",application.national_id],
+      ["Phone",application.phone],
+      ["Village",application.village],
+      ["Parish",application.parish],
+      ["Occupation",application.occupation],
+      ["Next of Kin",application.next_of_kin],
+      ["Next of Kin Phone",application.next_of_kin_phone]
+    ];
+
+    fields.forEach(field=>{
+      const line=document.createElement("div");
+      const strong=document.createElement("strong");
+      strong.textContent=field[0]+": ";
+      line.appendChild(strong);
+      line.appendChild(document.createTextNode(field[1] || ""));
+      detailBox.appendChild(line);
+    });
+
+    details.appendChild(detailBox);
+    actionCell.appendChild(details);
+
+    if(application.status==="Pending"){
+
+      addActionButton(
+        actionCell,
+        "Approve",
+        "approve",
+        ()=>reviewApplication(application.id,"Approved")
+      );
+
+      addActionButton(
+        actionCell,
+        "Reject",
+        "reject",
+        ()=>reviewApplication(application.id,"Rejected")
+      );
+
+    }
+
+    list.appendChild(row);
+
+  });
+
+}
+
+async function reviewApplication(id,newStatus){
+
+  const confirmation=confirm(
+    "Are you sure you want to "+newStatus.toLowerCase()+
+    " this membership application?"
+  );
+
+  if(!confirmation)return;
+
+  showMessage("Processing application...","success");
+
+  const {error}=await db
+    .from("membership_applications")
+    .update({
+      status:newStatus,
+      reviewed_at:new Date().toISOString(),
+      reviewed_by:currentUser.id
+    })
+    .eq("id",id)
+    .eq("status","Pending");
+
+  if(error){
+    showMessage(
+      "Could not update application: "+error.message,
+      "error"
+    );
+    return;
+  }
+
+  showMessage(
+    newStatus==="Approved"
+      ? "Application approved. The member record has been created."
+      : "Application rejected successfully.",
+    "success"
+  );
+
+  await loadApplications();
+
+}
+
+refreshButton.addEventListener("click",loadApplications);
+
+async function startPage(){
+  const authorised=await checkAdministrator();
+  if(authorised){
+    await loadApplications();
+  }
+}
+
+startPage();
+</script>
+
+</body>
+</html>
+
