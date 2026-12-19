@@ -274,7 +274,31 @@ async function loadApplications(){
       ["Next of Kin",application.next_of_kin],
       ["Next of Kin Phone",application.next_of_kin_phone]
     ];
+if (application.photo_path) {
+  const photo = document.createElement("img");
 
+  photo.alt = "Applicant passport photograph";
+  photo.style.width = "130px";
+  photo.style.height = "150px";
+  photo.style.objectFit = "cover";
+  photo.style.borderRadius = "8px";
+  photo.style.border = "2px solid #08752f";
+  photo.style.display = "block";
+  photo.style.margin = "10px 0";
+
+  detailBox.appendChild(photo);
+
+  db.storage
+    .from("member-photos")
+    .createSignedUrl(application.photo_path, 3600)
+    .then(({ data, error }) => {
+      if (!error && data && data.signedUrl) {
+        photo.src = data.signedUrl;
+      } else {
+        photo.alt = "Photograph could not be loaded";
+      }
+    });
+}
     fields.forEach(field=>{
       const line=document.createElement("div");
       const strong=document.createElement("strong");
