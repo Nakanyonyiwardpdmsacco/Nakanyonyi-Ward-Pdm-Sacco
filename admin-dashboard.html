@@ -224,7 +224,10 @@ function comingSoon(section) {
  alert(section + " will be connected in the next setup stage.");
 }
 
-checkAdministrator();
+showMessage("Login successful. Opening dashboard...");
+
+window.location.href = "admin-dashboard.html";
+return;
 </script>
 
 </body>
