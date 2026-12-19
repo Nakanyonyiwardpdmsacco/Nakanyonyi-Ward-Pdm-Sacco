@@ -128,7 +128,7 @@ const SUPABASE_URL =
 "https://vmlsytfzcirpdjoggcwd.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_4Lx-5W0_Z-G8zlBGrg-Evg_ONl7aHhu";
+  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
