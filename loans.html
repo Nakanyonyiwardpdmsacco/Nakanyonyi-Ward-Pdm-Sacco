@@ -1,1 +1,526 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nakanyonyi SACCO | Loan Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183522}
+header{background:#075b24;color:white;padding:20px;text-align:center}
+main{max-width:1100px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;margin-bottom:18px;border-radius:12px;box-shadow:0 2px 9px #0001}
+h2{color:#08752d;margin-top:0}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #bbb;border-radius:7px;font-size:15px}
+button{background:#08752d;color:white;border:0;padding:12px 17px;border-radius:7px;margin-top:12px;cursor:pointer}
+button:hover{background:#04551e}
+.reject{background:#b42318}
+.small{font-size:13px;color:#666}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#e5f5e9;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}
+th{background:#e5f5e9}
+.actions button{margin:3px;padding:8px}
+.message{padding:10px;border-radius:7px;margin-top:10px;display:none}
+.error{background:#ffe3e3;color:#9b1717}
+.success{background:#e1f7e7;color:#075b24}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NAKANYONYI WARD PDM SACCO</h1>
+<p>Loan Management System</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Loan Summary</h2>
+<div class="stats">
+<div class="stat">Total Applications<strong id="totalLoans">0</strong></div>
+<div class="stat">Pending Applications<strong id="pendingLoans">0</strong></div>
+<div class="stat">Approved Loans<strong id="approvedLoans">0</strong></div>
+<div class="stat">Outstanding Principal<strong id="outstanding">UGX 0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Register Loan Application</h2>
+
+<form id="loanForm">
+
+<label>Member</label>
+<select id="memberId" required>
+<option value="">Loading members...</option>
+</select>
+
+<label>Requested Amount (UGX)</label>
+<input type="number" id="requestedAmount" min="1" required>
+
+<label>Loan Purpose</label>
+<textarea id="loanPurpose" required></textarea>
+
+<label>Guarantor Name</label>
+<input type="text" id="guarantorName" required>
+
+<label>Guarantor Phone</label>
+<input type="text" id="guarantorPhone">
+
+<label>Interest Rate (% per month)</label>
+<input type="number" id="interestRate" value="5" step="0.01" min="0" required>
+
+<label>Repayment Period (months)</label>
+<input type="number" id="period" value="6" min="1" required>
+
+<label>
+<input type="checkbox" id="savingsVerified" style="width:auto">
+ Savings verified
+</label>
+
+<label>
+<input type="checkbox" id="ninVerified" style="width:auto">
+ National ID verified
+</label>
+
+<button type="submit">Save Loan Application</button>
+<div id="formMessage" class="message"></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Loan Applications</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Requested</th>
+<th>Approved</th>
+<th>Purpose</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="loanRows">
+<tr><td colspan="6">Loading applications...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Record Loan Disbursement</h2>
+<form id="disbursementForm">
+<label>Approved Loan</label>
+<select id="disbursementLoan" required>
+<option value="">Select loan</option>
+</select>
+
+<label>Disbursement Amount (UGX)</label>
+<input type="number" id="disbursementAmount" min="1" required>
+
+<label>Reference Number</label>
+<input type="text" id="disbursementReference">
+
+<label>Description</label>
+<input type="text" id="disbursementDescription">
+
+<button type="submit">Record Disbursement</button>
+<div id="disbursementMessage" class="message"></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Record Loan Repayment</h2>
+<form id="repaymentForm">
+<label>Disbursed Loan</label>
+<select id="repaymentLoan" required>
+<option value="">Select loan</option>
+</select>
+
+<label>Repayment Amount (UGX)</label>
+<input type="number" id="repaymentAmount" min="1" required>
+
+<label>Reference Number</label>
+<input type="text" id="repaymentReference">
+
+<label>Description</label>
+<input type="text" id="repaymentDescription">
+
+<button type="submit">Record Repayment</button>
+<div id="repaymentMessage" class="message"></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Loan Balances</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Loan Status</th>
+<th>Total Disbursed</th>
+<th>Total Repaid</th>
+<th>Principal Outstanding</th>
+</tr>
+</thead>
+<tbody id="balanceRows">
+<tr><td colspan="5">Loading balances...</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">Balances shown here are principal only. Monthly interest is 5% on unpaid principal and is not included in this display yet.</p>
+</div>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://vmlsytfzcirpdjoggcwd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv";
+const saccoDB = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let members = [];
+let loans = [];
+let disbursements = [];
+let repayments = [];
+
+function money(value){
+ return "UGX " + Number(value || 0).toLocaleString("en-UG");
+}
+
+function showMessage(id,message,isError=false){
+ const box=document.getElementById(id);
+ box.textContent=message;
+ box.className="message "+(isError?"error":"success");
+ box.style.display="block";
+}
+
+async function checkAdmin(){
+ const {data:{session},error}=await saccoDB.auth.getSession();
+
+ if(error || !session){
+  alert("Please log in as a SACCO administrator.");
+  window.location.href="login.html";
+  return false;
+ }
+
+ const {data,error:adminError}=await saccoDB
+ .from("sacco_admins")
+ .select("user_id")
+ .eq("user_id",session.user.id)
+ .maybeSingle();
+
+ if(adminError || !data){
+  alert("You are not authorised as a SACCO administrator.");
+  window.location.href="login.html";
+  return false;
+ }
+ return true;
+}
+
+async function loadMembers(){
+ const {data,error}=await saccoDB
+ .from("sacco_members")
+ .select("id,full_name,membership_number,status")
+ .order("full_name");
+
+ if(error) throw error;
+
+ members=data||[];
+
+ const select=document.getElementById("memberId");
+ select.innerHTML='<option value="">Select member</option>';
+
+ members.filter(m=>m.status==="Active").forEach(m=>{
+  select.innerHTML+=`<option value="${m.id}">${m.full_name} - ${m.membership_number||""}</option>`;
+ });
+}
+
+async function loadLoans(){
+ const {data,error}=await saccoDB
+ .from("sacco_loans")
+ .select("*")
+ .order("created_at",{ascending:false});
+
+ if(error) throw error;
+ loans=data||[];
+}
+
+async function loadFinancialRecords(){
+ const [d,r]=await Promise.all([
+  saccoDB.from("sacco_loan_disbursements").select("*"),
+  saccoDB.from("sacco_loan_repayments").select("*")
+ ]);
+
+ if(d.error) throw d.error;
+ if(r.error) throw r.error;
+
+ disbursements=d.data||[];
+ repayments=r.data||[];
+}
+
+function memberName(id){
+ const member=members.find(m=>m.id===id);
+ return member?member.full_name:"Unknown member";
+}
+
+function loanTotals(id){
+ const disbursed=disbursements
+  .filter(x=>x.loan_id===id)
+  .reduce((sum,x)=>sum+Number(x.amount),0);
+
+ const repaid=repayments
+  .filter(x=>x.loan_id===id)
+  .reduce((sum,x)=>sum+Number(x.amount),0);
+
+ return {disbursed,repaid,outstanding:Math.max(0,disbursed-repaid)};
+}
+
+function displayLoans(){
+ const rows=document.getElementById("loanRows");
+ rows.innerHTML="";
+
+ loans.forEach(loan=>{
+  const tr=document.createElement("tr");
+
+  const member=document.createElement("td");
+  member.textContent=memberName(loan.member_id);
+
+  const requested=document.createElement("td");
+  requested.textContent=money(loan.requested_amount);
+
+  const approved=document.createElement("td");
+  approved.textContent=loan.approved_amount?money(loan.approved_amount):"-";
+
+  const purpose=document.createElement("td");
+  purpose.textContent=loan.loan_purpose;
+
+  const status=document.createElement("td");
+  status.textContent=loan.status;
+
+  const actions=document.createElement("td");
+  actions.className="actions";
+
+  if(loan.status==="Pending"){
+   const approve=document.createElement("button");
+   approve.textContent="Approve";
+   approve.onclick=()=>approveLoan(loan.id,loan.requested_amount);
+
+   const reject=document.createElement("button");
+   reject.textContent="Reject";
+   reject.className="reject";
+   reject.onclick=()=>updateLoanStatus(loan.id,"Rejected");
+
+   actions.append(approve,reject);
+  }
+
+  tr.append(member,requested,approved,purpose,status,actions);
+  rows.appendChild(tr);
+ });
+
+ document.getElementById("totalLoans").textContent=loans.length;
+ document.getElementById("pendingLoans").textContent=loans.filter(x=>x.status==="Pending").length;
+ document.getElementById("approvedLoans").textContent=loans.filter(x=>["Approved","Disbursed"].includes(x.status)).length;
+
+ const total=loans.reduce((sum,loan)=>sum+loanTotals(loan.id).outstanding,0);
+ document.getElementById("outstanding").textContent=money(total);
+
+ const disbursementSelect=document.getElementById("disbursementLoan");
+ const repaymentSelect=document.getElementById("repaymentLoan");
+
+ disbursementSelect.innerHTML='<option value="">Select approved loan</option>';
+ repaymentSelect.innerHTML='<option value="">Select disbursed loan</option>';
+
+ loans.filter(x=>x.status==="Approved").forEach(x=>{
+  const option=document.createElement("option");
+  option.value=x.id;
+  option.textContent=memberName(x.member_id)+" - "+money(x.approved_amount);
+  disbursementSelect.appendChild(option);
+ });
+
+ loans.filter(x=>x.status==="Disbursed" && loanTotals(x.id).outstanding>0).forEach(x=>{
+  const option=document.createElement("option");
+  option.value=x.id;
+  option.textContent=memberName(x.member_id)+" - "+money(loanTotals(x.id).outstanding);
+  repaymentSelect.appendChild(option);
+ });
+
+ displayBalances();
+}
+
+function displayBalances(){
+ const rows=document.getElementById("balanceRows");
+ rows.innerHTML="";
+
+ loans.filter(x=>["Approved","Disbursed","Completed"].includes(x.status)).forEach(loan=>{
+  const totals=loanTotals(loan.id);
+  const tr=document.createElement("tr");
+
+  [
+   memberName(loan.member_id),
+   loan.status,
+   money(totals.disbursed),
+   money(totals.repaid),
+   money(totals.outstanding)
+  ].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+
+  rows.appendChild(tr);
+ });
+}
+
+async function approveLoan(id,requested){
+ const amount=prompt("Enter the approved loan amount (UGX):",requested);
+ if(amount===null) return;
+
+ const approved=Number(amount);
+ if(!Number.isFinite(approved)||approved<=0||approved>Number(requested)){
+  alert("Enter a valid amount not exceeding the requested amount.");
+  return;
+ }
+
+ const {error}=await saccoDB.from("sacco_loans").update({
+  approved_amount:approved,
+  status:"Approved",
+  approval_date:new Date().toISOString()
+ }).eq("id",id);
+
+ if(error){alert(error.message);return;}
+ await refresh();
+}
+
+async function updateLoanStatus(id,status){
+ if(!confirm("Are you sure you want to "+status.toLowerCase()+" this application?")) return;
+
+ const {error}=await saccoDB.from("sacco_loans")
+ .update({status}).eq("id",id);
+
+ if(error){alert(error.message);return;}
+ await refresh();
+}
+
+document.getElementById("loanForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const memberId=document.getElementById("memberId").value;
+ const member=members.find(m=>m.id===memberId);
+
+ if(!member){showMessage("formMessage","Please select a member.",true);return;}
+
+ const loan={
+  member_id:memberId,
+  requested_amount:Number(document.getElementById("requestedAmount").value),
+  loan_purpose:document.getElementById("loanPurpose").value.trim(),
+  guarantor_name:document.getElementById("guarantorName").value.trim(),
+  guarantor_phone:document.getElementById("guarantorPhone").value.trim(),
+  interest_rate:Number(document.getElementById("interestRate").value),
+  repayment_period_months:Number(document.getElementById("period").value),
+  savings_verified:document.getElementById("savingsVerified").checked,
+  national_id_verified:document.getElementById("ninVerified").checked
+ };
+
+ const {error}=await saccoDB.from("sacco_loans").insert([loan]);
+
+ if(error){showMessage("formMessage",error.message,true);return;}
+
+ e.target.reset();
+ document.getElementById("interestRate").value=5;
+ document.getElementById("period").value=6;
+ showMessage("formMessage","Loan application saved successfully.");
+ await refresh();
+});
+
+document.getElementById("disbursementForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const loanId=document.getElementById("disbursementLoan").value;
+ const loan=loans.find(x=>x.id===loanId);
+ const amount=Number(document.getElementById("disbursementAmount").value);
+
+ if(!loan || amount<=0 || amount>Number(loan.approved_amount)){
+  showMessage("disbursementMessage","Enter a valid disbursement amount.",true);
+  return;
+ }
+
+ const already=loanTotals(loanId).disbursed;
+ if(already+amount>Number(loan.approved_amount)){
+  showMessage("disbursementMessage","Total disbursements cannot exceed the approved amount.",true);
+  return;
+ }
+
+ const {error}=await saccoDB.from("sacco_loan_disbursements").insert([{
+  loan_id:loanId,
+  amount,
+  reference_number:document.getElementById("disbursementReference").value.trim()||null,
+  description:document.getElementById("disbursementDescription").value.trim()
+ }]);
+
+ if(error){showMessage("disbursementMessage",error.message,true);return;}
+
+ await saccoDB.from("sacco_loans").update({status:"Disbursed"}).eq("id",loanId);
+
+ e.target.reset();
+ showMessage("disbursementMessage","Disbursement recorded successfully.");
+ await refresh();
+});
+
+document.getElementById("repaymentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const loanId=document.getElementById("repaymentLoan").value;
+ const amount=Number(document.getElementById("repaymentAmount").value);
+ const totals=loanTotals(loanId);
+
+ if(!loanId || amount<=0 || amount>totals.outstanding){
+  showMessage("repaymentMessage","Repayment must be positive and cannot exceed outstanding principal.",true);
+  return;
+ }
+
+ const {error}=await saccoDB.from("sacco_loan_repayments").insert([{
+  loan_id:loanId,
+  amount,
+  reference_number:document.getElementById("repaymentReference").value.trim()||null,
+  description:document.getElementById("repaymentDescription").value.trim()
+ }]);
+
+ if(error){showMessage("repaymentMessage",error.message,true);return;}
+
+ e.target.reset();
+ showMessage("repaymentMessage","Repayment recorded successfully.");
+ await refresh();
+});
+
+async function refresh(){
+ await loadLoans();
+ await loadFinancialRecords();
+ displayLoans();
+}
+
+async function start(){
+ try{
+  const allowed=await checkAdmin();
+  if(!allowed)return;
+
+  await loadMembers();
+  await refresh();
+ }catch(error){
+  alert("Error loading loan management: "+error.message);
+ }
+}
+
+start();
+</script>
+</body>
+</html>
+
