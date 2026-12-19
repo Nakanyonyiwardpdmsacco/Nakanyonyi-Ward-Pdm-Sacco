@@ -210,6 +210,5 @@ document.getElementById("loginForm").addEventListener(
 </script>
 
 </script>
-</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</html>
+</body></html>
 
