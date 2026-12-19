@@ -4,123 +4,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Nakanyonyi Ward PDM SACCO | Login</title>
+
+<!-- Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#075b24,#0c8b38);
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
+* {
+  box-sizing: border-box;
 }
-.login-card{
- background:white;
- width:100%;
- max-width:430px;
- border-radius:22px;
- padding:28px 24px;
- box-shadow:0 15px 45px #003b1b66;
- text-align:center;
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(145deg, #075b24, #0c8b38);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
 }
-.logo{
- width:125px;height:125px;
- object-fit:contain;
- margin-bottom:10px;
+
+.login-card {
+  background: white;
+  width: 100%;
+  max-width: 430px;
+  border-radius: 22px;
+  padding: 28px 24px;
+  box-shadow: 0 15px 45px #003b1b66;
+  text-align: center;
 }
-h1{font-size:23px;color:#08752d;margin:8px 0}
-.tagline{color:#b18a00;font-weight:bold;font-size:12px}
-.subtitle{color:#667085;font-size:14px;margin:12px 0 24px}
-.tabs{display:flex;gap:8px;margin-bottom:20px}
-.tabs button{
- flex:1;padding:13px 5px;
- border:1px solid #ddd;border-radius:9px;
- background:#f4f6f4;color:#333;font-weight:bold;
+
+.logo {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  margin-bottom: 10px;
 }
-.tabs button.active{
- background:#08752d;color:white;border-color:#08752d;
+
+h1 {
+  font-size: 23px;
+  color: #08752d;
+  margin: 8px 0;
 }
-label{display:block;text-align:left;font-size:13px;
- font-weight:bold;margin:14px 0 7px;color:#344054}
-input{
- width:100%;padding:14px;border:1px solid #d0d5dd;
- border-radius:9px;font-size:15px;
+
+.tagline {
+  color: #b18a00;
+  font-weight: bold;
+  font-size: 12px;
 }
-.password-wrap{position:relative}
-.password-wrap input{padding-right:65px}
-.show{
- position:absolute;right:10px;top:50%;
- transform:translateY(-50%);
- border:0;background:none;color:#08752d;font-weight:bold;
+
+.subtitle {
+  color: #667085;
+  font-size: 14px;
+  margin: 12px 0 24px;
 }
-.submit{
- width:100%;padding:15px;margin-top:22px;
- border:0;border-radius:10px;background:#08752d;
- color:white;font-size:16px;font-weight:bold;
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
 }
-.submit:active{background:#05551f}
-.links{margin-top:18px;font-size:13px}
-.links a{color:#08752d;text-decoration:none}
-#message{font-size:13px;margin-top:15px;color:#b42318}
-.footer{margin-top:25px;border-top:1px solid #eee;
- padding-top:17px;color:#777;font-size:11px}
+
+.tabs button {
+  flex: 1;
+  padding: 13px 5px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #f4f6f4;
+  color: #333;
+  font-weight: bold;
+}
+
+.tabs button.active {
+  background: #08752d;
+  color: white;
+  border-color: #08752d;
+}
+
+label {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 14px 0 7px;
+  color: #344054;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap input {
+  padding-right: 65px;
+}
+
+.show {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: #08752d;
+  font-weight: bold;
+}
+
+.submit {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #08752d;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.links {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.links a {
+  color: #08752d;
+  text-decoration: none;
+}
+
+#message {
+  font-size: 13px;
+  margin-top: 15px;
+  color: #b42318;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  margin-top: 25px;
+  border-top: 1px solid #eee;
+  padding-top: 17px;
+  color: #777;
+  font-size: 11px;
+}
 </style>
 </head>
+
 <body>
+
 <div class="login-card">
-<img class="logo" src="images/Official_Logo.jpg"
- alt="Nakanyonyi Ward PDM SACCO official logo"
- onerror="this.style.display='none'">
+
+<img
+  class="logo"
+  src="images/Official_Logo.jpg"
+  alt="Nakanyonyi Ward PDM SACCO official logo"
+  onerror="this.style.display='none'"
+>
 
 <div class="tagline">UNITY • GROWTH • PROSPERITY</div>
+
 <h1>NAKANYONYI WARD</h1>
+
 <h2 style="font-size:17px;color:#1746c7;margin:5px">
 NORTH DIVISION PDM SACCO
 </h2>
+
 <p class="subtitle">Welcome to your secure SACCO portal</p>
 
 <div class="tabs">
-<button type="button" class="active" id="memberTab"
- onclick="chooseRole('member')">Member Login</button>
-<button type="button" id="adminTab"
- onclick="chooseRole('admin')">Administrator</button>
+  <button type="button" class="active" id="memberTab"
+    onclick="chooseRole('member')">
+    Member Login
+  </button>
+
+  <button type="button" id="adminTab"
+    onclick="chooseRole('admin')">
+    Administrator
+  </button>
 </div>
 
 <form id="loginForm">
-<label for="email">Email Address</label>
-<input id="email" type="email"
- placeholder="Enter your email address" required>
 
-<label for="password">Password</label>
-<div class="password-wrap">
-<input id="password" type="password"
- placeholder="Enter your password" required>
-<button class="show" type="button"
- onclick="togglePassword()">Show</button>
-</div>
+  <label for="email">Email Address</label>
+  <input
+    id="email"
+    type="email"
+    placeholder="Enter your email address"
+    autocomplete="username"
+    required
+  >
 
-<button class="submit" type="submit">SIGN IN</button>
+  <label for="password">Password</label>
+
+  <div class="password-wrap">
+    <input
+      id="password"
+      type="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button class="show" type="button"
+      onclick="togglePassword()">
+      Show
+    </button>
+  </div>
+
+  <button class="submit" id="submitButton" type="submit">
+    SIGN IN
+  </button>
+
 </form>
 
 <div class="links">
-<a href="#" onclick="forgotPassword();return false">
-Forgot your password?
-</a>
+  <a href="#" id="forgotLink">Forgot your password?</a>
 </div>
 
-<div id="message" role="status"></div>
+<div id="message" role="status" aria-live="polite"></div>
 
 <div class="footer">
-NAKANYONYI WARD PDM SACCO<br>
-Secure Member & Administrator Access<br>
-Unity • Growth • Prosperity
-</div>
+  NAKANYONYI WARD PDM SACCO<br>
+  Secure Member & Administrator Access<br>
+  Unity • Growth • Prosperity
 </div>
 
-<script>
+</div>
 
 <script>
 const saccoDB = window.supabase.createClient(
@@ -132,9 +249,11 @@ let selectedRole = "member";
 
 function chooseRole(role) {
   selectedRole = role;
+
   document.getElementById("memberTab").classList.toggle(
     "active", role === "member"
   );
+
   document.getElementById("adminTab").classList.toggle(
     "active", role === "admin"
   );
@@ -142,11 +261,14 @@ function chooseRole(role) {
 
 function togglePassword() {
   const field = document.getElementById("password");
-  field.type = field.type === "password" ? "text" : "password";
+
+  field.type =
+    field.type === "password" ? "text" : "password";
 }
 
 function showMessage(message, error = false) {
   const box = document.getElementById("message");
+
   box.textContent = message;
   box.style.color = error ? "#b42318" : "#08752d";
 }
@@ -159,56 +281,90 @@ async function forgotPassword() {
     return;
   }
 
+  showMessage("Requesting password recovery...");
+
   const { error } = await saccoDB.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/login.html"
+    redirectTo:
+      "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/login.html"
   });
 
-  showMessage(
-    error ? error.message : "Password recovery instructions requested. Check your email.",
-    !!error
-  );
+  if (error) {
+    showMessage(error.message, true);
+  } else {
+    showMessage("Check your email for password recovery instructions.");
+  }
 }
 
+document.getElementById("forgotLink").addEventListener(
+  "click",
+  function(event) {
+    event.preventDefault();
+    forgotPassword();
+  }
+);
+
 document.getElementById("loginForm").addEventListener(
-  "submit", async function(event) {
+  "submit",
+  async function(event) {
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
+    const submitButton = document.getElementById("submitButton");
 
+    submitButton.disabled = true;
     showMessage("Signing in...");
 
-    const { data, error } = await saccoDB.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const { data, error } = await saccoDB.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) {
-      showMessage(error.message, true);
-      return;
-    }
-
-    if (selectedRole === "admin") {
-      const { data: admin, error: adminError } = await saccoDB
-        .from("sacco_admins")
-        .select("user_id")
-        .eq("user_id", data.user.id)
-        .maybeSingle();
-
-      if (adminError || !admin) {
-        await saccoDB.auth.signOut();
-        showMessage("This account is not authorised as an administrator.", true);
+      if (error) {
+        showMessage(error.message, true);
         return;
       }
 
-      showMessage("Administrator login successful. Dashboard setup is next.");
-    } else {
-      showMessage("Member login successful. Member dashboard setup is next.");
+      if (selectedRole === "admin") {
+        const { data: admin, error: adminError } = await saccoDB
+          .from("sacco_admins")
+          .select("user_id")
+          .eq("user_id", data.user.id)
+          .maybeSingle();
+
+        if (adminError || !admin) {
+          await saccoDB.auth.signOut();
+
+          showMessage(
+            "This account is not authorised as an administrator.",
+            true
+          );
+
+          return;
+        }
+
+        showMessage(
+          "Administrator login successful. Dashboard setup is next."
+        );
+
+      } else {
+        showMessage(
+          "Member login successful. Member dashboard setup is next."
+        );
+      }
+
+    } catch (error) {
+      showMessage(
+        "Unable to connect. Please check your internet and try again.",
+        true
+      );
+    } finally {
+      submitButton.disabled = false;
     }
   }
 );
 </script>
 
-</script>
-</body></html>
-
+</body>
+</html>
