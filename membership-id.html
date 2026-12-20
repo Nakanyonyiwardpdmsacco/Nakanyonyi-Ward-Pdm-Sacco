@@ -74,7 +74,78 @@ button{
   text-align:center;
   color:#075b2b;
   font-weight:bold;
-}
+}@media print{
+  @page{
+    size: 85.6mm 54mm;
+    margin: 0;
+  }
+
+  body{
+    background:white;
+    padding:0;
+    margin:0;
+  }
+
+  .container>h2,
+  .container>p,
+  .search-area,
+  .print-button,
+  #message{
+    display:none !important;
+  }
+
+  .container{
+    width:85.6mm;
+    max-width:85.6mm;
+    margin:0;
+  }
+
+  .card{
+    width:85.6mm;
+    height:54mm;
+    max-width:none;
+    margin:0;
+    border:1px solid #075b2b;
+    border-radius:3mm;
+    padding:3mm;
+    gap:2mm;
+    overflow:hidden;
+    box-shadow:none;
+  }
+
+  .header{
+    padding:2mm;
+  }
+
+  .header img{
+    width:12mm !important;
+    height:12mm !important;
+  }
+
+  .header h3{
+    font-size:10pt;
+    margin:2mm 0;
+  }
+
+  .header strong{
+    font-size:8pt;
+  }
+
+  .member-photo{
+    width:22mm;
+    height:27mm;
+    margin:0;
+  }
+
+  .info{
+    font-size:7pt;
+    line-height:1.6;
+  }
+
+  .footer{
+    font-size:7pt;
+  }
+    }
 </style>
 </head>
 
