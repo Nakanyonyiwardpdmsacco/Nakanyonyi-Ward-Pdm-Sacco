@@ -1136,7 +1136,59 @@ console.log("Nakanyonyi SACCO database connected.");
 <script>
 document.getElementById('year').textContent = new Date().getFullYear();
 </script>
+<script>
+function searchWebsite() {
+  const query = document.getElementById("websiteSearch").value.trim().toLowerCase();
+  const results = document.getElementById("searchResults");
+  results.replaceChildren();
 
+  if (!query) {
+    results.textContent = "Please enter a search word.";
+    return;
+  }
+
+  const sections = Array.from(document.querySelectorAll(
+    "main section, .news-section, footer"
+  ));
+
+  const matches = sections.filter(section =>
+    section.innerText.toLowerCase().includes(query)
+  );
+
+  if (matches.length === 0) {
+    results.textContent = "No matching information found. Try another word.";
+    return;
+  }
+
+  matches.forEach(section => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent =
+      section.querySelector("h2, h3")?.innerText || "Website information";
+
+    button.style.cssText =
+      "display:block;margin:8px auto;padding:12px;background:#075b2b;color:white;border:0;border-radius:8px;";
+
+    button.onclick = () =>
+      section.scrollIntoView({ behavior: "smooth" });
+
+    results.appendChild(button);
+  });
+}
+
+function searchMembership() {
+  const number = document.getElementById("memberSearch").value.trim();
+
+  if (!number) {
+    document.getElementById("searchResults").textContent =
+      "Please enter a membership number.";
+    return;
+  }
+
+  window.location.href =
+    "verify-membership.html?number=" + encodeURIComponent(number);
+}
+</script>
 </body>
 </html>
 
