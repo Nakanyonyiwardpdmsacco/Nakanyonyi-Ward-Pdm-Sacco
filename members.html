@@ -280,7 +280,28 @@ function displayMembers(list) {
   list.forEach(member => {
     const card = document.createElement("div");
     card.className = "member";
+if (member.photo_path) {
+  const photo = document.createElement("img");
 
+  photo.alt = "Member photograph";
+  photo.style.width = "110px";
+  photo.style.height = "130px";
+  photo.style.objectFit = "cover";
+  photo.style.borderRadius = "8px";
+  photo.style.display = "block";
+  photo.style.marginBottom = "10px";
+
+  card.appendChild(photo);
+
+  saccoDB.storage
+    .from("member-photos")
+    .createSignedUrl(member.photo_path, 3600)
+    .then(({ data, error }) => {
+      if (!error && data?.signedUrl) {
+        photo.src = data.signedUrl;
+      }
+    });
+}
     const name = document.createElement("strong");
     name.textContent = member.full_name;
 
