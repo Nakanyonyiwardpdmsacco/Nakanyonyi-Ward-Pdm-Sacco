@@ -506,7 +506,7 @@ const qrBox = document.getElementById("memberQRCode");
 
 if(qrBox && window.QRCode){
   new QRCode(qrBox,{
-    text:"NAKANYONYI WARD PDM SACCO | Membership No: " + member.membership_number,
+text: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/verify-membership.html?number=" + encodeURIComponent(member.membership_number),
     width:48,
     height:48,
     colorDark:"#075b2b",
