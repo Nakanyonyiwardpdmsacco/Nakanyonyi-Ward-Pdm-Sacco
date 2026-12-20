@@ -37,42 +37,43 @@ button{
 .card{
   background:white;
   border:2px solid #075b2b;
-  border-radius:12px;
-  padding:16px;
-  margin-top:20px;
+  border-radius:10px;
+  padding:10px;
+  margin:20px auto;
   text-align:left;
+  width:100%;
+  max-width:480px;
+  display:grid;
+  grid-template-columns:115px 1fr;
+  grid-template-rows:auto 1fr auto;
+  gap:8px;
 }
+
 .header{
-  background:#075b2b;
-  color:white;
-  padding:14px;
-  text-align:center;
-  border-radius:8px;
+  grid-column:1 / -1;
 }
+
 .member-photo{
-  width:115px;
-  height:135px;
+  grid-column:1;
+  width:105px;
+  height:125px;
   object-fit:cover;
   border:2px solid #075b2b;
-  margin:15px 0;
+  border-radius:5px;
+  margin:5px 0;
 }
-.info{line-height:1.8}
+
+.info{
+  grid-column:2;
+  line-height:1.8;
+  font-size:12px;
+}
+
 .footer{
+  grid-column:1 / -1;
   text-align:center;
   color:#075b2b;
   font-weight:bold;
-  margin-top:15px;
-}
-@media print{
-  body{background:white;padding:0}
-  .container>h2,.search-area,.print-button{display:none}
-  .card{
-    width:85.6mm;
-    min-height:54mm;
-    margin:0;
-    border:1px solid #075b2b;
-    break-inside:avoid;
-  }
 }
 </style>
 </head>
