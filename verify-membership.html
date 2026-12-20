@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verify SACCO Membership</title>
+<title>SACCO Membership Verification</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -17,15 +17,20 @@ body{
   background:#eef3ef;
 }
 .container{
-  max-width:500px;
-  margin:40px auto;
-  padding:25px;
+  max-width:550px;
+  margin:25px auto;
+  padding:22px;
   background:white;
   border-radius:15px;
   box-shadow:0 4px 15px #0002;
   text-align:center;
 }
-h2{color:#075b2b}
+.logo{
+  width:105px;
+  height:105px;
+  object-fit:contain;
+}
+h2{color:#075b2b;margin-bottom:5px}
 input{
   width:100%;
   padding:13px;
@@ -41,14 +46,53 @@ button{
   border:0;
   border-radius:7px;
   font-size:16px;
+  margin-top:8px;
 }
-#result{
-  margin-top:20px;
-  padding:15px;
-  border-radius:8px;
-  background:#f1f5f2;
+.certificate{
+  display:none;
+  margin-top:22px;
+  padding:22px;
+  border:4px double #b58b24;
+  border-radius:10px;
+  background:#fff;
+  text-align:center;
+}
+.certificate h2{color:#075b2b}
+.stamp{
+  display:inline-block;
+  margin:15px auto;
+  padding:10px 18px;
+  border:3px solid #087b36;
+  color:#087b36;
+  font-size:20px;
+  font-weight:bold;
+  transform:rotate(-5deg);
+}
+.stamp.inactive{
+  border-color:#b42318;
+  color:#b42318;
+}
+.details{
+  margin-top:18px;
   text-align:left;
-  overflow-wrap:anywhere;
+  line-height:1.8;
+}
+.footer{
+  margin-top:20px;
+  color:#555;
+  font-size:12px;
+}
+#printButton{display:none}
+@media print{
+  body{background:white;padding:0}
+  .container{box-shadow:none;margin:0;max-width:none}
+  .search-area{display:none}
+  .certificate{
+    display:block!important;
+    border:4px double #b58b24;
+  }
+  #printButton{display:none!important}
+  @page{margin:12mm}
 }
 </style>
 </head>
@@ -56,8 +100,12 @@ button{
 <body>
 
 <div class="container">
+
+<div class="search-area">
+<img class="logo" src="assets/Official_Logo.jpg" alt="SACCO Logo">
+
 <h2>NAKANYONYI WARD PDM SACCO</h2>
-<h3>Membership Verification</h3>
+<p><strong>OFFICIAL MEMBERSHIP VERIFICATION</strong></p>
 
 <p>Enter the membership number to verify registration.</p>
 
@@ -65,76 +113,111 @@ button{
 placeholder="Enter membership number">
 
 <button onclick="verifyMember()">VERIFY MEMBERSHIP</button>
+</div>
 
-<div id="result">Verification results will appear here.</div>
+<div id="certificate" class="certificate">
+<img class="logo" src="assets/Official_Logo.jpg" alt="SACCO Logo">
+
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>MEMBERSHIP VERIFICATION CERTIFICATE</h3>
+
+<div id="stamp" class="stamp">VERIFIED</div>
+
+<div class="details">
+<p><strong>Member Name:</strong> <span id="memberName"></span></p>
+<p><strong>Membership Number:</strong> <span id="memberNumber"></span></p>
+<p><strong>Membership Status:</strong> <span id="memberStatus"></span></p>
+</div>
+
+<p>This certificate confirms the membership record shown above in the SACCO database at the time of verification.</p>
+
+<div class="footer">
+Katwe, Nakanyonyi, Bukware Road<br>
+Tel: +256 754 686 876 / +256 764 287 478<br>
+Email: nakanyonyiward@gmail.com
+</div>
+</div>
+
+<button id="printButton" onclick="window.print()">
+PRINT CERTIFICATE
+</button>
+
+<div id="result"></div>
+
 </div>
 
 <script>
 const saccoDB = window.supabase.createClient(
-  "https://vmlsytfzcirpdjoggcwd.supabase.co",
-  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+"https://vmlsytfzcirpdjoggcwd.supabase.co",
+"sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
 );
 
 const params = new URLSearchParams(window.location.search);
 const numberFromQR = params.get("number");
 
 if(numberFromQR){
-  document.getElementById("membershipNumber").value = numberFromQR;
-  verifyMember();
+document.getElementById("membershipNumber").value = numberFromQR;
+verifyMember();
 }
 
 async function verifyMember(){
-  const number = document.getElementById("membershipNumber").value.trim();
-  const result = document.getElementById("result");
 
-  if(!number){
-    result.textContent = "Please enter a membership number.";
-    return;
-  }
+const number = document.getElementById("membershipNumber").value.trim();
+const result = document.getElementById("result");
+const certificate = document.getElementById("certificate");
+const printButton = document.getElementById("printButton");
 
-  result.textContent = "Checking membership...";
+certificate.style.display = "none";
+printButton.style.display = "none";
 
-  try{
-    const {data,error} = await saccoDB.rpc(
-      "verify_sacco_membership",
-      {p_membership_number:number}
-    );
-
-    if(error) throw error;
-
-    if(!data || data.length === 0){
-      result.innerHTML =
-        "<h3>NOT FOUND</h3><p>No matching membership record was found.</p>";
-      return;
-    }
-
-    const member = data[0];
-    const active = String(member.status).toLowerCase() === "active";
-
-    result.innerHTML = `
-      <h3>${active ? "MEMBERSHIP VERIFIED" : "MEMBERSHIP NOT ACTIVE"}</h3>
-      <p><strong>Name:</strong> ${escapeHTML(member.full_name)}</p>
-      <p><strong>Membership Number:</strong> ${escapeHTML(member.membership_number)}</p>
-      <p><strong>Status:</strong> ${escapeHTML(member.status)}</p>
-    `;
-  }catch(error){
-    result.textContent = "Verification error: " + error.message;
-  }
+if(!number){
+result.textContent = "Please enter a membership number.";
+return;
 }
 
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, function(char){
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#039;"
-    }[char];
-  });
+result.textContent = "Checking membership...";
+
+try{
+
+const {data,error} = await saccoDB.rpc(
+"verify_sacco_membership",
+{p_membership_number:number}
+);
+
+if(error) throw error;
+
+if(!data || data.length === 0){
+result.textContent = "No matching membership record was found.";
+return;
+}
+
+const member = data[0];
+const active = String(member.status).toLowerCase() === "active";
+
+document.getElementById("memberName").textContent = member.full_name;
+document.getElementById("memberNumber").textContent = member.membership_number;
+document.getElementById("memberStatus").textContent = member.status;
+
+const stamp = document.getElementById("stamp");
+
+if(active){
+stamp.textContent = "MEMBERSHIP VERIFIED";
+stamp.className = "stamp";
+result.textContent = "This member has an active SACCO membership.";
+}else{
+stamp.textContent = "NOT ACTIVE";
+stamp.className = "stamp inactive";
+result.textContent = "This membership is not currently active.";
+}
+
+certificate.style.display = "block";
+printButton.style.display = "block";
+
+}catch(error){
+result.textContent = "Verification error: " + error.message;
+}
 }
 </script>
 
 </body>
 </html>
-
