@@ -26,7 +26,45 @@
 <a class="nav-cta" href="contact.html#membership">Become a Member <span>→</span></a>
 </div></header>
 <main>
+<section id="sacco-smart-search" style="background:#eaf7ee;padding:25px 15px;margin:20px auto;border-radius:15px;max-width:1100px;text-align:center;">
 
+  <h2 style="color:#075b2b;">🔎 SACCO SMART SEARCH</h2>
+
+  <p>Search our services, projects, savings, loans, news and meetings.</p>
+
+  <input
+    type="text"
+    id="websiteSearch"
+    placeholder="Search SACCO information..."
+    style="width:90%;max-width:500px;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px;"
+  >
+
+  <button onclick="searchWebsite()"
+    style="padding:14px 22px;background:#075b2b;color:white;border:0;border-radius:8px;margin:8px;">
+    Search Website
+  </button>
+
+  <hr style="margin:25px 0;border:1px solid #c9dfcf;">
+
+  <h3 style="color:#075b2b;">🪪 Membership Verification</h3>
+
+  <p>Enter a membership number to verify a SACCO member.</p>
+
+  <input
+    type="text"
+    id="memberSearch"
+    placeholder="e.g. NW-PDM-2026-000003"
+    style="width:90%;max-width:500px;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px;"
+  >
+
+  <button onclick="searchMembership()"
+    style="padding:14px 22px;background:#d49b16;color:white;border:0;border-radius:8px;margin:8px;">
+    Verify Membership
+  </button>
+
+  <div id="searchResults" style="margin-top:15px;"></div>
+
+</section>
 
 
 <section id="projects">
