@@ -376,14 +376,58 @@ PRINT MEMBERSHIP ID
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const db = window.supabase.createClient(
   "https://vmlsytfzcirpdjoggcwd.supabase.co",
   "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
 );
 
+let administratorVerified = false;
+
+async function checkAdministrator() {
+  const message = document.getElementById("message");
+
+  message.textContent = "Checking administrator access...";
+
+  try {
+    const {data: sessionData, error: sessionError} =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      window.location.replace("login.html");
+      return;
+    }
+
+    const user = sessionData.session.user;
+
+    const {data: admin, error: adminError} = await db
+      .from("sacco_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (adminError || !admin) {
+      await db.auth.signOut();
+      window.location.replace("login.html");
+      return;
+    }
+
+    administratorVerified = true;
+    message.textContent = "Administrator access verified.";
+
+  } catch (error) {
+    message.textContent =
+      "Unable to verify access. Please refresh the page.";
+  }
+}
+
 async function findMember(){
+
+if (!administratorVerified) {
+  document.getElementById("message").textContent =
+    "Please wait for administrator verification.";
+  return;
+}
 
 const number =
 document.getElementById("membershipNumber").value.trim();
@@ -506,7 +550,7 @@ const qrBox = document.getElementById("memberQRCode");
 
 if(qrBox && window.QRCode){
   new QRCode(qrBox,{
-text: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/verify-membership.html?number=" + encodeURIComponent(member.membership_number),
+    text: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/verify-membership.html?number=" + encodeURIComponent(member.membership_number),
     width:48,
     height:48,
     colorDark:"#075b2b",
@@ -517,7 +561,8 @@ text: "https://nakanyonyiwardpdmsacco.github.io/Nakanyonyi-Ward-Pdm-Sacco/verify
 
 message.textContent = "Membership ID generated successfully.";
 }
-</script>
 
+checkAdministrator();
+</script>
 </body>
 </html>
