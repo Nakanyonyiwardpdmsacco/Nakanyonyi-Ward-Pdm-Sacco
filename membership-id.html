@@ -74,6 +74,51 @@ button{
   text-align:center;
   color:#075b2b;
   font-weight:bold;
+  .back-card{
+  background:#f7fff8;
+  border:2px solid #075b2b;
+  border-radius:10px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:center;
+  width:100%;
+  max-width:480px;
+  margin:20px auto;
+  min-height:250px;
+  color:#075b2b;
+}
+
+.back-card h3{
+  margin:4px;
+  font-size:15px;
+}
+
+.back-details{
+  font-size:11px;
+  line-height:1.7;
+}
+
+.signature-area{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  margin-top:10px;
+  font-size:9px;
+  font-weight:bold;
+}
+
+.signature-area div{
+  width:48%;
+  border-top:1px solid #075b2b;
+  padding-top:5px;
+}
+
+.back-note{
+  font-size:9px;
+  font-weight:bold;
+}
 }@media print{
   @page{
     size: 85.6mm 54mm;
@@ -145,7 +190,37 @@ button{
   .footer{
     font-size:7pt;
   }
-    }
+    .back-card{
+  width:85.6mm;
+  height:54mm;
+  max-width:none;
+  min-height:54mm;
+  margin:0;
+  padding:3mm;
+  border:1px solid #075b2b;
+  border-radius:3mm;
+  overflow:hidden;
+  break-before:page;
+  page-break-before:always;
+}
+
+.back-card h3{
+  font-size:9pt;
+}
+
+.back-details{
+  font-size:7pt;
+}
+
+.back-note{
+  font-size:6.5pt;
+}
+
+.signature-area{
+  font-size:6.5pt;
+  margin-top:5mm;
+  }
+}
 </style>
 </head>
 
