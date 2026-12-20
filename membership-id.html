@@ -1,1 +1,194 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SACCO Membership ID</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#eef3ef;
+}
+.container{
+  max-width:600px;
+  margin:auto;
+  text-align:center;
+}
+h2{color:#075b2b}
+input,button{
+  width:100%;
+  padding:13px;
+  margin:8px 0;
+  border-radius:7px;
+  border:1px solid #ccc;
+  font-size:16px;
+}
+button{
+  background:#08752f;
+  color:white;
+  border:none;
+  font-weight:bold;
+}
+.card{
+  background:white;
+  border:2px solid #075b2b;
+  border-radius:12px;
+  padding:16px;
+  margin-top:20px;
+  text-align:left;
+}
+.header{
+  background:#075b2b;
+  color:white;
+  padding:14px;
+  text-align:center;
+  border-radius:8px;
+}
+.member-photo{
+  width:115px;
+  height:135px;
+  object-fit:cover;
+  border:2px solid #075b2b;
+  margin:15px 0;
+}
+.info{line-height:1.8}
+.footer{
+  text-align:center;
+  color:#075b2b;
+  font-weight:bold;
+  margin-top:15px;
+}
+@media print{
+  body{background:white;padding:0}
+  .container>h2,.search-area,.print-button{display:none}
+  .card{
+    width:85.6mm;
+    min-height:54mm;
+    margin:0;
+    border:1px solid #075b2b;
+    break-inside:avoid;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<p>Membership Identity Card Generator</p>
+
+<div class="search-area">
+<input id="membershipNumber"
+placeholder="Enter Membership Number">
+
+<button onclick="findMember()">FIND MEMBER</button>
+</div>
+
+<div id="message"></div>
+
+<div id="cardArea"></div>
+
+<button class="print-button" onclick="window.print()">
+PRINT MEMBERSHIP ID
+</button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+  "YOUR_SUPABASE_PROJECT_URL",
+  "YOUR_SUPABASE_ANON_KEY"
+);
+
+async function findMember(){
+
+const number =
+document.getElementById("membershipNumber").value.trim();
+
+const message = document.getElementById("message");
+const area = document.getElementById("cardArea");
+
+area.innerHTML = "";
+message.textContent = "Searching...";
+
+if(!number){
+message.textContent = "Enter membership number.";
+return;
+}
+
+const {data:member,error} = await db
+.from("sacco_members")
+.select("*")
+.eq("membership_number",number)
+.maybeSingle();
+
+if(error || !member){
+message.textContent = "Member not found.";
+return;
+}
+
+if(member.status !== "Active"){
+message.textContent = "Only active members can receive an ID card.";
+return;
+}
+
+let photoHTML = "";
+
+if(member.photo_path){
+const {data,error:photoError} = await db.storage
+.from("member-photos")
+.createSignedUrl(member.photo_path,3600);
+
+if(!photoError && data){
+photoHTML = `<img class="member-photo"
+src="${data.signedUrl}" alt="Member photograph">`;
+}
+}
+
+const safe = value => String(value || "")
+.replace(/[&<>"']/g, c => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+
+area.innerHTML = `
+<div class="card">
+
+<div class="header">
+<h3>NAKANYONYI WARD PDM SACCO</h3>
+<strong>MEMBERSHIP IDENTITY CARD</strong>
+</div>
+
+${photoHTML}
+
+<div class="info">
+<strong>NAME:</strong> ${safe(member.full_name)}<br>
+<strong>MEMBERSHIP NO:</strong> ${safe(member.membership_number)}<br>
+<strong>PHONE:</strong> ${safe(member.phone)}<br>
+<strong>VILLAGE:</strong> ${safe(member.village)}<br>
+<strong>STATUS:</strong> ${safe(member.status)}
+</div>
+
+<div class="footer">
+OFFICIAL SACCO MEMBER
+</div>
+
+</div>
+`;
+
+message.textContent = "Membership ID generated successfully.";
+}
+</script>
+
+</body>
+</html>
+
