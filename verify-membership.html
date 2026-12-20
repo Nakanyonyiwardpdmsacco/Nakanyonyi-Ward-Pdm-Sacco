@@ -1,1 +1,140 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify SACCO Membership</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  font-family:Arial,sans-serif;
+  background:#eef3ef;
+}
+.container{
+  max-width:500px;
+  margin:40px auto;
+  padding:25px;
+  background:white;
+  border-radius:15px;
+  box-shadow:0 4px 15px #0002;
+  text-align:center;
+}
+h2{color:#075b2b}
+input{
+  width:100%;
+  padding:13px;
+  margin:12px 0;
+  border:1px solid #bbb;
+  border-radius:7px;
+}
+button{
+  width:100%;
+  padding:13px;
+  background:#075b2b;
+  color:white;
+  border:0;
+  border-radius:7px;
+  font-size:16px;
+}
+#result{
+  margin-top:20px;
+  padding:15px;
+  border-radius:8px;
+  background:#f1f5f2;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>NAKANYONYI WARD PDM SACCO</h2>
+<h3>Membership Verification</h3>
+
+<p>Enter the membership number to verify registration.</p>
+
+<input id="membershipNumber"
+placeholder="Enter membership number">
+
+<button onclick="verifyMember()">VERIFY MEMBERSHIP</button>
+
+<div id="result">Verification results will appear here.</div>
+</div>
+
+<script>
+const saccoDB = window.supabase.createClient(
+  "https://vmlsytfzcirpdjoggcwd.supabase.co",
+  "sb_publishable_S9s1gqIhl9GZv1ZmOdGpag_0rpUn3Lv"
+);
+
+const params = new URLSearchParams(window.location.search);
+const numberFromQR = params.get("number");
+
+if(numberFromQR){
+  document.getElementById("membershipNumber").value = numberFromQR;
+  verifyMember();
+}
+
+async function verifyMember(){
+  const number = document.getElementById("membershipNumber").value.trim();
+  const result = document.getElementById("result");
+
+  if(!number){
+    result.textContent = "Please enter a membership number.";
+    return;
+  }
+
+  result.textContent = "Checking membership...";
+
+  try{
+    const {data,error} = await saccoDB.rpc(
+      "verify_sacco_membership",
+      {p_membership_number:number}
+    );
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+      result.innerHTML =
+        "<h3>NOT FOUND</h3><p>No matching membership record was found.</p>";
+      return;
+    }
+
+    const member = data[0];
+    const active = String(member.status).toLowerCase() === "active";
+
+    result.innerHTML = `
+      <h3>${active ? "MEMBERSHIP VERIFIED" : "MEMBERSHIP NOT ACTIVE"}</h3>
+      <p><strong>Name:</strong> ${escapeHTML(member.full_name)}</p>
+      <p><strong>Membership Number:</strong> ${escapeHTML(member.membership_number)}</p>
+      <p><strong>Status:</strong> ${escapeHTML(member.status)}</p>
+    `;
+  }catch(error){
+    result.textContent = "Verification error: " + error.message;
+  }
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+</script>
+
+</body>
+</html>
+
