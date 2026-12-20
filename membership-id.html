@@ -372,8 +372,12 @@ ${photoHTML}
 <strong>PHONE:</strong> ${safe(member.phone)}<br>
 <strong>VILLAGE:</strong> ${safe(member.village)}<br>
 <strong>STATUS:</strong> ${safe(member.status)}
+
+<div id="memberQRCode" style="margin-top:8px;text-align:center;">
+  <small>SCAN TO VERIFY MEMBERSHIP</small>
 </div>
 
+</div>
 <div class="footer">
 OFFICIAL SACCO MEMBER
 </div>
@@ -409,11 +413,23 @@ OFFICIAL SACCO MEMBER
 
 </div>
 `;
+const qrBox = document.getElementById("memberQRCode");
 
+if (qrBox && window.QRCode) {
+  new QRCode(qrBox, {
+    text: "NAKANYONYI WARD PDM SACCO | Membership No: " + member.membership_number,
+    width: 75,
+    height: 75,
+    colorDark: "#075b2b",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
 message.textContent = "Membership ID generated successfully.";
 }
 </script>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </body>
 </html>
 
